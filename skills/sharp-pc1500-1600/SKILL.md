@@ -75,9 +75,10 @@ covered (the SC61860 family has its own reference).
 | PC-1600 Z-80 machine code | `Programming/PC-1600-Z80-Assembly-Guide.md` (first pass) |
 | PC-1500 → PC-1600 BASIC porting | `Programming/PC-1600-BASIC-Porting.md` |
 
-BASIC language references are in `$BAS`: `PC-1500-BASIC-Reference.md`, `PC-1600-BASIC-Reference.md`,
-`PC-1600-Command-Dictionary.md`, `CE-150-Reference.md`, `CE-158-Reference.md`, `Command-Index.md`,
-`Error-Codes.md`, `PC-1600-Error-Codes.md`, `reference/Token-Mapping-Analysis.md`.
+BASIC language references are in `$BAS`, three files per computer: `PC-1500-BASIC-Reference.md` (with the CE-150
+and CE-158 commands), `PC-1600-BASIC-Reference.md` (its chapter 14 is the command dictionary),
+`PC-1500-Command-Index.md`, `PC-1600-Command-Index.md`, `PC-1500-Error-Codes.md`, `PC-1600-Error-Codes.md`; the
+token table is `Keyword-Tokens.md`, the token analysis `reference/Token-Mapping-Analysis.md`.
 
 ## Tools
 
