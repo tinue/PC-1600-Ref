@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: PC-1600 Technical Reference Manual §7.3 (LCD hardware), read from the German Systemhandbuch scan. §3.1 (IOCS routines for LCD, work area, character font) and §10.1 (character-code table) pending. §3's port/command decode …
 Status: cited
 
-> Split from `PC-1600-Display-HD61202.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: Scope, §1, §2, §3, §4, §5, TODO → [PC-1600-Display-Hardware.md](PC-1600-Display-Hardware.md); §9 → [HD61102-HD61203-Datasheet-Facts.md](HD61102-HD61203-Datasheet-Facts.md).
 
 ## 6. LCD IOCS routines (TRM §3.1)
@@ -45,9 +44,8 @@ Call `CALL <entry>`. All addresses are in Bank 0. The character-mode routines op
 | **SMBLSET** | 013CH | set a symbol set into the state given by A | B = symbol-set number 0–2; A = 8-bit mask, 1 = ON (bit map below) |
 | **SMBLREAD** | 0139H | read the status-line state | — |
 
-**SMBLSET's bit map, confirmed 2026-08-30** from the TRM's own SMBLSET reference page
-(§3.1 p28; primary source, a photo of the manual page supplied by the project owner) —
-resolving the "not fully transcribed" gap this table previously carried. `A`'s 8 bits,
+**SMBLSET's bit map**, from the TRM's own SMBLSET reference page
+(§3.1 p28; primary source, a photo of the manual page supplied by the project owner). `A`'s 8 bits,
 MSB → LSB, per `B`:
 
 | B | b7 | b6 | b5 | b4 | b3 | b2 | b1 | b0 |

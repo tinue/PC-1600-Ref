@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: PC-1600 Technical Reference Manual §7.3 (LCD hardware), read from the German Systemhandbuch scan. §3.1 (IOCS routines for LCD, work area, character font) and §10.1 (character-code table) pending. §3's port/command decode …
 Status: cited
 
-> Split from `PC-1600-Display-HD61202.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §6, §7, §8 → [PC-1600-Display-IOCS.md](PC-1600-Display-IOCS.md); §9 → [HD61102-HD61203-Datasheet-Facts.md](HD61102-HD61203-Datasheet-Facts.md).
 
 ## Scope
@@ -123,8 +122,7 @@ a headless trace of the genuine PC-1600 boot ROM (`romI-0.bin`/`romIV-6.bin`) ex
 against a from-scratch SC-7852 emulation** (a primary source: the actual Sharp firmware
 running, not a secondary description of it): within a controller's 4-port block (IC3 =
 54H–57H, IC2 = 58H–5BH, "both" = 50H–53H), the **command register and the data register
-are two different ports, not one port with a D/I-selecting bit as this doc previously
-guessed**. The boot ROM was observed writing exclusively to the block's first and third
+are two different ports, not one port with a D/I-selecting bit**. The boot ROM was observed writing exclusively to the block's first and third
 port (offset 0 and offset 2 from the block's base — e.g. 54H and 56H for IC3) and reading
 exclusively from the block's second port (offset 1 — e.g. 55H for IC3, matching the
 already-documented busy-wait at `IN A,(55H)`/`IN A,(59H)`, §7 below and

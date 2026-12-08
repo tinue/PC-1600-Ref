@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1600-Memory-Architecture.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §5 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §4, §4a → [PC-1600-Program-Areas-and-NEW.md](PC-1600-Program-Areas-and-NEW.md); §4b → [PC-1600-Module-Window-Layout.md](PC-1600-Module-Window-Layout.md); §8 → [PC-1600-MODE0-MODE1.md](../Firmware/PC-1600-MODE0-MODE1.md).
 
 ## 1. Overview and Scope
@@ -31,7 +30,7 @@ The TRM states the mechanism plainly: the Z-80's 64KB address space is segmented
 
 This is consistent with, and confirms, the bank table already in `PC-1600-Gate-Array-and-Chip-Selects.md` Part 1 — the TRM's (A)/(B)/(C)/(D) labels for the 8000–C000 row are exactly that document's "Slot 1a/Slot 1b/Slot 2a/Slot 2b," just drawn as a single unified table instead of split into a bank table plus two "additional banks" side-tables.
 
-**One new fact from the TRM's own prose, not previously documented here:** *"The PC-1600 can address 8 memory banks (bank 0 to bank 7). The first four banks are allocated to RAM. Banks 4 to 6 hold internal system ROMs and peripheral memory. Bank 7 is unused, but is addressable."* Two things worth drawing out:
+**From the TRM's own prose:** *"The PC-1600 can address 8 memory banks (bank 0 to bank 7). The first four banks are allocated to RAM. Banks 4 to 6 hold internal system ROMs and peripheral memory. Bank 7 is unused, but is addressable."* Two things worth drawing out:
 
 - "The first four banks are allocated to RAM" is a simplification — banks 0–3 are actually a mix (system/module ROM in their 0000–7FFF halves, RAM in their 8000–FFFF halves) — but it correctly identifies that all the *RAM* in the whole banked address space (module RAM in Slot 1/2, plus the internal 16KB) lives exclusively within banks 0–3.
 - **Bank 7 exists, is addressable, and is simply unused** by anything Sharp shipped. This is new information: nothing in the existing bank table accounts for a 7th bank at all. It's a second piece of headroom in the architecture, parallel to (but distinct from) the Port 28H vertical-bank headroom documented in `PC-1600-Bank-Switching.md` Part 2/7a/7b — that headroom is *within* a Slot-2 module's own 32KB footprint; Bank 7 is a whole unused *global* bank slot, addressable by the same 3-bit b1–b3/b4–b6 fields Port 31H already uses for banks 0–6. Nothing in the sources reviewed for this project describes what, if anything, was ever mapped there. Independently confirmed word-for-word by the PC-1600's German user manual, Appendix D: *"Bank 7 ist zwar adressierbar, aber ungenutzt"* ("Bank 7 is indeed addressable, but unused").

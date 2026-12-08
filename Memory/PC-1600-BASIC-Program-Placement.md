@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1600-Work-Area-Map.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 
 **Audience:** an emulator that wants to inject a tokenised BASIC program image directly
 into emulated RAM (instead of driving the firmware `LOAD` path), and needs to reproduce
@@ -283,7 +282,7 @@ No record is split between banks.
 - Program‑module regions (§2): repeat §4–§5 per region on its `ADTBL[xMTb..xMBb]` slice;
   the leading bank's usable base is `window_base + 197`.
 
-## ADTBL / SxMTb: BASIC-program bank distribution (formerly Work-Area-Map section 4)
+## ADTBL / SxMTb: BASIC-program bank distribution
 
 When the S0 work area spans more than one 16 KB bank (a module used as expansion memory, or a program module), the interpreter stores the tokenised BASIC program **linearised across a list of banks** and records that list in the work area. `LOAD` consumes this list; it does not build it (the boot memory-config routine and `NEW`/`INIT` build it).
 

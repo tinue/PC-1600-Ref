@@ -5,7 +5,6 @@ Scope: PC-1500, PC-1500A, PC-1600 (LH5803 side)
 Sources: cited inline in the text
 Status: cited
 
-> Split from `LH5801_Guide.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: Architecture Overview, Registers and Flags, Addressing Mode Reference, Memory Access and Bank Switching, What Doesn → [LH5801-Architecture.md](LH5801-Architecture.md); PC-1500 System Reference → [PC-1500-System-Variables.md](../Firmware/PC-1500-System-Variables.md); ROM Subroutine Reference → [PC-1500-ROM-Routines.md](../Firmware/PC-1500-ROM-Routines.md); Quick Reference Card, sdas Assembler Syntax, Common Patterns and Idioms, Common Assembler Macros, Appendix: Converting, Writing a User Guide → [LH5801-Assembly-Guide.md](../Programming/LH5801-Assembly-Guide.md).
 
 ## Instruction Set Reference

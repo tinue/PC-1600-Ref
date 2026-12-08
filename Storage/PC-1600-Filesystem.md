@@ -89,8 +89,7 @@ not independently-named FNAM/FEXT/etc. fields — the names above are this doc's
 kept for readability.
 
 **`FFRE` (+29H..+38H) sub-fields**, precise reading from the Systemhandbuch (ch. 14,
-"Struktur des FCB") — supersedes the vaguer "holds current record/block" note previously
-here:
+"Struktur des FCB"):
 
 | Off | Field | Notes |
 |---|---|---|

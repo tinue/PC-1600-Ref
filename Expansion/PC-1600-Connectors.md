@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `Expansion-Connectors.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §1, §2, §3 → [PC-1500-Connectors.md](PC-1500-Connectors.md).
 
 ## 4. PC-1600 Expansion Slot Connectors

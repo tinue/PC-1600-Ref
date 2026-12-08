@@ -26,8 +26,7 @@
 ;     cuasm memtest.asm            (writes memtest.bin)
 ;
 ;   Transfer to PC-1500(A) -- on the computer:
-;     java -jar SharpDataExchange.jar put --device pc1500a \
-;          --start-address 7C01 memtest.bin
+;     sde put --device pc1500a --start-address 7C01 memtest.bin
 ;   On the PC-1500(A), issue this first, then start the put command:
 ;     SETDEV U1,CI,CO
 ;     CLOADM

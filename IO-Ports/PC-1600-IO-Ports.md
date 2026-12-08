@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1600-Memory-Bank-Switching.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §8 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §2 → [PC-1600-Bank-Switching.md](../Memory/PC-1600-Bank-Switching.md); §1, §3, §4, §5, §11, §12 → [PC-1600-Gate-Array-and-Chip-Selects.md](../Memory/PC-1600-Gate-Array-and-Chip-Selects.md); §7, §7a, §7b, §10 → [PC-1600-Memory-Modules.md](../Expansion/PC-1600-Memory-Modules.md); §6 → [PC-1600-Transparent-Banking.md](../Firmware/PC-1600-Transparent-Banking.md).
 
 ## Scope
@@ -88,9 +87,9 @@ numbers across the PC-1500 line). It also adds two registers TRM §7.9 doesn't n
 
 ### 2.1 MSK register — 1AH
 
-Write (mask; bit = 1 → interrupt enabled). **Corrected/completed against Appendix 6** —
-the TRM excerpt previously transcribed here missed a bit (there is no "unused b2"; it's a
-second serial flag):
+Write (mask; bit = 1 → interrupt enabled). **Complete per Appendix 6** —
+there is no "unused b2"; it's a
+second serial flag:
 
 | Bit | Mask for |
 |---|---|
@@ -296,7 +295,7 @@ LHS1–3 remap; **3DH** = hidden-ROM / extended-address latch; **37H** bit 4 = L
 (TRM note).
 
 **Appendix 6's own per-address gloss**, useful confirmation/completion of the summary
-above (some entries not previously itemised in this corpus — reconcile fully against
+above (some entries are itemised only here — reconcile fully against
 `PC-1600-SC7852-Pinout-and-Control-Regs.md` §7.2 before treating as authoritative on its own):
 
 | Addr | Op | Function |
@@ -498,7 +497,7 @@ for §6.1 never slips, so **it answers the probe**.
 - F register (17H): the SXO → FY path (tone while serial data is actually being sent
   through L, 16H), and whether G (19H) affects the modulation clocks, are unmeasured.
 
-## Appendix: Memory-management I/O ports (formerly Bank-Switching Part 9)
+## Appendix: Memory-management I/O ports
 
 ### Memory-Related Ports
 

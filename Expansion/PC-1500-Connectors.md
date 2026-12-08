@@ -5,7 +5,6 @@ Scope: PC-1500, PC-1500A
 Sources: cited inline in the text
 Status: cited
 
-> Split from `Expansion-Connectors.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §4, §5 → [PC-1600-Connectors.md](PC-1600-Connectors.md).
 
 ## 1. Overview

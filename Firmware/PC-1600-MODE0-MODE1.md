@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: ROM-verified
 
-> Split from `PC-1600-Memory-Architecture.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §5 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §1, §2, §2a, §3, §6, §7 → [PC-1600-Memory-Map.md](../Memory/PC-1600-Memory-Map.md); §4, §4a → [PC-1600-Program-Areas-and-NEW.md](../Memory/PC-1600-Program-Areas-and-NEW.md); §4b → [PC-1600-Module-Window-Layout.md](../Memory/PC-1600-Module-Window-Layout.md).
 
 Everything the `MODE 1` flag changes, located in the ROM, plus the partial MODE 1 that
@@ -172,7 +171,7 @@ b6 test in §3–§4 fires while the memory layout stays the MODE 0 one.
    hardware. The emulator shows the current page-2 bank, or 255 when that is not module RAM.
 3. A real-hardware check of the POKE-forced MODE 1 with a PC-1500 tape on the CE-1600P.
 
-## ERROR 110: why the module configuration is the trigger (formerly Memory-Architecture section 8)
+## ERROR 110: why the module configuration is the trigger
 
 `ERROR 110` is the code the PC-1600 shows when `MODE 1` (or `MODE1`) is refused. From the PC-1600 Operation Manual, Appendix F:
 

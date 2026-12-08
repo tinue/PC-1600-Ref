@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: SM-1600 (PC-1600 Service Manual) -- hardware architecture, schematics, gate array, slot pinouts; OHEIMB-1600 (David von Oheimb, *Das Systemhandbuch für den PC-1600*) -- firmware, OS calls, module headers, software
 Status: cited
 
-> Split from `PC-1600-Memory-Bank-Switching.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §8 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §1, §3, §4, §5, §11, §12 → [PC-1600-Gate-Array-and-Chip-Selects.md](PC-1600-Gate-Array-and-Chip-Selects.md); §9 → [PC-1600-IO-Ports.md](../IO-Ports/PC-1600-IO-Ports.md); §7, §7a, §7b, §10 → [PC-1600-Memory-Modules.md](../Expansion/PC-1600-Memory-Modules.md); §6 → [PC-1600-Transparent-Banking.md](../Firmware/PC-1600-Transparent-Banking.md).
 
 **Sources:**

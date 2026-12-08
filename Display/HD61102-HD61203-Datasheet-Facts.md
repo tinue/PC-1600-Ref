@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: PC-1600 Technical Reference Manual §7.3 (LCD hardware), read from the German Systemhandbuch scan. §3.1 (IOCS routines for LCD, work area, character font) and §10.1 (character-code table) pending. §3's port/command decode …
 Status: cited
 
-> Split from `PC-1600-Display-HD61202.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: Scope, §1, §2, §3, §4, §5, TODO → [PC-1600-Display-Hardware.md](PC-1600-Display-Hardware.md); §6, §7, §8 → [PC-1600-Display-IOCS.md](PC-1600-Display-IOCS.md).
 
 ## 9. Controller datasheet facts (Hitachi HD61102 / HD61203, 1989)

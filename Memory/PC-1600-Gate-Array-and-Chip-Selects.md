@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: SM-1600 (PC-1600 Service Manual) -- hardware architecture, schematics, gate array, slot pinouts; OHEIMB-1600 (David von Oheimb, *Das Systemhandbuch für den PC-1600*) -- firmware, OS calls, module headers, software
 Status: cited
 
-> Split from `PC-1600-Memory-Bank-Switching.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §8 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §2 → [PC-1600-Bank-Switching.md](PC-1600-Bank-Switching.md); §9 → [PC-1600-IO-Ports.md](../IO-Ports/PC-1600-IO-Ports.md); §7, §7a, §7b, §10 → [PC-1600-Memory-Modules.md](../Expansion/PC-1600-Memory-Modules.md); §6 → [PC-1600-Transparent-Banking.md](../Firmware/PC-1600-Transparent-Banking.md).
 
 ## Part 1: System Architecture Overview
@@ -135,7 +134,7 @@ Generated internally by the SC7852 custom CPU, based on bank selection register 
 > from `../Expansion/PC-1600-Connectors.md` §4.3. Trust the TRM for the
 > PC-1600; the connector-doc wording needs reconciling (flagged there).
 
-**Other TRM §7.2.2 details** not previously captured:
+**Other TRM §7.2.2 details:**
 - **RAM3** is **active-high** and drives the **CE2** (second chip-enable) input of *each*
   of the two internal 8 KB RAMs.
 - **CS24** feeds the CS of a **256 Kbit** ROM; that ROM's **OE receives A15**, and the
@@ -203,7 +202,7 @@ only, BASIC start B0C5H. Only the reversed pin order fits both.
 
 ## Part 5: Expansion Slot Connectors
 
-Full CN-7 (Slot 1) and CN-8 (Slot 2) 40-pin tables, plus a by-function signal summary, have moved to `PC-1600-Connectors.md` §4, alongside the PC-1500/1500A connector for direct comparison. Key pins referenced elsewhere in this document: RAM2 (Slot 1 pin 4) / RAM1 (Slot 2 pin 4) as chip select; PVOUT (pin 5), PU (pin 3), PT (pin 19) as the three raw bank-select bits from I/O port 31H; S1-S3 (Slot 1) / K0-K2 (Slot 2) on pins 16-18; INH (pin 15) to inhibit internal ROM.
+Full CN-7 (Slot 1) and CN-8 (Slot 2) 40-pin tables, plus a by-function signal summary, are in `PC-1600-Connectors.md` §4, alongside the PC-1500/1500A connector for direct comparison. Key pins referenced elsewhere in this document: RAM2 (Slot 1 pin 4) / RAM1 (Slot 2 pin 4) as chip select; PVOUT (pin 5), PU (pin 3), PT (pin 19) as the three raw bank-select bits from I/O port 31H; S1-S3 (Slot 1) / K0-K2 (Slot 2) on pins 16-18; INH (pin 15) to inhibit internal ROM.
 
 ---
 

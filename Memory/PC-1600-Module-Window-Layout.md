@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1600-Memory-Architecture.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §5 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §1, §2, §2a, §3, §6, §7 → [PC-1600-Memory-Map.md](PC-1600-Memory-Map.md); §4, §4a → [PC-1600-Program-Areas-and-NEW.md](PC-1600-Program-Areas-and-NEW.md); §8 → [PC-1600-MODE0-MODE1.md](../Firmware/PC-1600-MODE0-MODE1.md).
 
 ## 4b. Where a Module Sits in the 8000–BFFF Window, and How the BASIC/ML Area Slides (TRM §3.12–§3.13)

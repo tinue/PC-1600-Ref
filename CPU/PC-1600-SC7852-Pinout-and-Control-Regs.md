@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1600-CPU-SC7852-Z80.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 
 ## 6. The 100-pin package — terminal signals (TRM §7.1.1(2))
 

@@ -5,7 +5,6 @@ Scope: PC-1500, PC-1500A
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1500-Address-Decoding.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §1, §2, §4, Appendix: Superseded → [PC-1500-Address-Decoding.md](PC-1500-Address-Decoding.md); §5 → [PC-1500-RAM-Sizing-and-NEW.md](PC-1500-RAM-Sizing-and-NEW.md); §3 → [PC-1500A-Rewiring.md](../Expansion/PC-1500A-Rewiring.md).
 
 ## Appendix: Reading the Decoder Notation (1Y0, 2Y2, etc.)

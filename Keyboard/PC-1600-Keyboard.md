@@ -98,30 +98,27 @@ sub-CPU stays powered on the `VGG` rail while the machine is off
 
 Strobe line (`KS`*n* = `OPA` bit *n*, plus `PB6`) × sense bit (the byte returned by an
 `IN 37H`). A pressed key at (strobe, bit) pulls that sense bit to 0 while its strobe is
-low. The table is the TRM `KEYSTRB` figure (previously cited here as §3.2.1, which a TRM
-cross-check identifies as "IOCS Routines for Key Input" instead -- the actual section
-number for this figure is unconfirmed; re-check against the TRM's table of contents) with
+low. The table is the TRM `KEYSTRB` figure (its section number in the TRM is unconfirmed; it is
+not §3.2.1, which is "IOCS Routines for Key Input") with
 a handful of OCR misreads in the scan corrected by cross-check (`$`→`F4`, `#`→`F3`,
 `+`/`*` ↔ `−`/`✻`, `ö`→`O`, `•`/`—` → `.`/`-`; `README.md`, *Sources & validation*).
 `KEYSTRB`'s "strobe number" 0–7 == the `KS` line index; its "strobe 8" == the `PB6`
 strobe.
 
-**KS1 bit7 correction (2026-08-30):** previously read here as `RSV` (an OCR
-"correction" of a misread `⇕` glyph -- see the git history of this line). Confirmed
-wrong two ways: the ROM's own key-code table (`KYCDTB`, bank 6 @ 94FBH in
+**KS1 bit7 is the rocker `⇕`, not `RSV`** (an OCR
+misreading of the `⇕` glyph). `RSV` is ruled out two ways: the ROM's own key-code table (`KYCDTB`, bank 6 @ 94FBH in
 `PC1600-romIV-6.bin`) has byte `09H` at this exact matrix slot, which is the KEYDIRECT
 key code for the rocker (⇕) per the TRM's §10.2 key-code figure -- not a code that
 appears anywhere in that figure for "RSV"/Reserve. The PC-1600 schematic's keyboard
 matrix diagram independently draws this position with the same double-headed-arrow
 glyph as the adjacent `↑` key, not a distinct "RSV" label. `RSV`/"Reserve" is a RAM
 control flag (`KEYWK3` b1, "suppress auto-power-off," §6) with no keycap of its own --
-it doesn't appear in the KEYDIRECT code table at all. The table below has been corrected
-to `⇕` (rocker).
+it doesn't appear in the KEYDIRECT code table at all.
 
-**KS6 bit2 correction (2026-08-30):** previously read here as `CLS`, another
-single-occurrence OCR slip in this same transcription pass -- the KEYDIRECT code table
+**KS6 bit2 is `CL`, not `CLS`** (an OCR
+slip in the scan) -- the KEYDIRECT code table
 (§10.2) has `CL` (code 18H) at this position, not `CLS`, and the project owner confirms
-the physical keycap is labeled `CL` on both PC-1500 and PC-1600. Corrected below.
+the physical keycap is labeled `CL` on both PC-1500 and PC-1600.
 
 | Strobe | bit0 (LSB) | bit1 | bit2 | bit3 | bit4 | bit5 | bit6 | bit7 (MSB) |
 |---|---|---|---|---|---|---|---|---|

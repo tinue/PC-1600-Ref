@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: PC-1600 Technical Reference Manual §3.7 (printer IOCS), §3.8 (disk IOCS) — read from the German edition (SYSHB-1600, Holtkötter 1987); plus David von Oheimb, *Das Systemhandbuch für den PC-1600* (OHEIMB-1600, a separate book), ch. 13 "Diskettenlaufwerk", PDF pp. 46–53; plus …
 Status: draft
 
-> Split from `PC-1600-Peripherals-Hardware.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: Scope, §1 → [PC-1600-CE-1600P-Printer-Plotter.md](../Peripherals/PC-1600-CE-1600P-Printer-Plotter.md).
 
 ## 2. Floppy — CE-1600F / CE-1650F (TRM §3.8)
@@ -74,8 +73,7 @@ IOCS work area must be reserved first. **Drive number** (in `A`): `01H` = X driv
 = Y drive (two drives supported).
 
 **Error code in `A`** (bit set = that error; `A = 00H` on success). Systemhandbuch ch. 13
-gives noticeably more precise per-bit meanings than the TRM excerpt previously
-transcribed here — kept as the authoritative reading, TRM-style wording in parens where
+gives more precise per-bit meanings than the TRM — the authoritative reading, TRM-style wording in parens where
 it differs:
 
 | Bit | Meaning |

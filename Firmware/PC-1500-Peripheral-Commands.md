@@ -104,7 +104,7 @@ Currently, all peripheral commands are **recognized by the lexer** but are **not
 
 ---
 
-## Core PC-1500 Commands (Previously Missing)
+## Core PC-1500 Commands
 
 These core commands were also added to complete the command set:
 

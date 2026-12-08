@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: PC-1600 Technical Reference Manual **Chapter 6** ("Work Area Used for BASIC") — §6.1 overview, §6.2 work-area/buffer expansion, §6.3 work-area map. Originally from the German Systemhandbuch scan; cross-checked against the …
 Status: cited
 
-> Split from `PC-1600-Work-Area-Map.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §4 → [PC-1600-BASIC-Program-Placement.md](../Memory/PC-1600-BASIC-Program-Placement.md).
 
 ## Scope
@@ -387,7 +386,7 @@ address-by-address dump of F000H–FFFFH, complementing the named-variable table
 
 ## 3.10 Serial (COM1/COM2) work area (F12FH–F1B1H)
 
-Not previously mapped in this corpus. Cross-reference `PC-1600-Serial-Commands.md` (the
+Cross-reference `PC-1600-Serial-Commands.md` (the
 BASIC-level view) and `PC-1600-Serial-Hardware.md` (the UART/line hardware).
 
 | Addr | Contents |
@@ -440,8 +439,8 @@ merged):
 
 ## 3.12 BASIC interpreter work I (F1B2H–F21CH)
 
-This block was previously an opaque, unlabelled "Interpreter work I" region in §1's Block
-A layout — Appendix 7 gives it real content:
+This block is the "Interpreter work I" region in §1's Block
+A layout; Appendix 7 gives its content:
 
 | Addr | Contents |
 |---|---|

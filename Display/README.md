@@ -11,5 +11,5 @@ The LCD: controllers, frame buffer, the LCD IOCS routines, the character generat
 |---|---|---|---|---|
 | [HD61102-HD61203-Datasheet-Facts.md](HD61102-HD61203-Datasheet-Facts.md) | 1600 | cited | 12 | Hitachi HD61102/HD61203 datasheet facts: registers, instruction set, read pipeline, duty and scan, reset, timing. |
 | [PC-1600-Display-Hardware.md](PC-1600-Display-Hardware.md) | 1600 | cited | 12 | Panel, HD61203 + 2xHD61102 topology, I/O ports 50-5BH, frame-buffer model, PC-1500 compatibility, open items. |
-| [PC-1600-Display-IOCS.md](PC-1600-Display-IOCS.md) | 1600 | cited | 10 | LCD IOCS routines (text, cursor, scroll, status line, graphics), LCD work area, 6x8 character generator. |
+| [PC-1600-Display-IOCS.md](PC-1600-Display-IOCS.md) | 1600 | cited | 9 | LCD IOCS routines (text, cursor, scroll, status line, graphics), LCD work area, 6x8 character generator. |
 <!-- files:end -->

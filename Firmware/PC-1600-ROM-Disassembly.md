@@ -36,9 +36,8 @@ to `tools/romdis/…`, `.ann` files or `notes/…` belong to that project.
 The ROMs were dumped from real PC-1600 / CE-1600P units over COM1:, with a 16-bit sum
 computed on the calculator and checked on receipt for every page. The LH5803's private
 ROM, which the Z-80 cannot address, was read through the `CALLH` bridge by a small
-program running on the LH5803 itself. Earlier versions of this corpus used images taken
-from an emulator's source tree; those are no longer the reference. For the NEW revision
-they turned out byte-identical to the hardware dumps (see `PC-1600-ROM-Versions.md`).
+program running on the LH5803 itself. For the NEW revision, the images found in an
+emulator's source tree are byte-identical to these hardware dumps (see `PC-1600-ROM-Versions.md`).
 
 ## Revisions
 

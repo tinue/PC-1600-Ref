@@ -5,7 +5,6 @@ Scope: PC-1600
 Sources: cited inline in the text
 Status: cited
 
-> Split from `PC-1600-Memory-Architecture.md` in the 2026-11 reorganisation. Section numbers are unchanged, so existing `§` references stay valid.
 > Other parts: §5 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §1, §2, §2a, §3, §6, §7 → [PC-1600-Memory-Map.md](PC-1600-Memory-Map.md); §4b → [PC-1600-Module-Window-Layout.md](PC-1600-Module-Window-Layout.md); §8 → [PC-1600-MODE0-MODE1.md](../Firmware/PC-1600-MODE0-MODE1.md).
 
 ## 4. The `NEW` Command Across S0/S1/S2, and Where Machine-Language Programs Land
