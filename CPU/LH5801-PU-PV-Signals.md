@@ -125,17 +125,17 @@ The address-range method is architecturally cleaner for user expansion RAM: it d
 
 Because the system ROM uses PV to select ROM banks for BASIC extension tables, any machine-code program using SPV/RPV must save and restore PV state around its own use. The system ROM does this via the "PV-Byte" at &79D0:
 
-```
+```asm
 ; Save and restore PV around a section that uses PV for a different purpose:
-LD A,(79D0H)    ; load PV-byte (bit 0 = desired PV state)
-PUSH A          ; save it
-RPV             ; set PV=0 for our use
-... (access something at 8000-BFFF with PV=0) ...
-POP A           ; restore PV-byte
-BIT (N),n       ; test bit 0
-JR Z, done      ; if 0, PV stays 0 (RPV already done)
-SPV             ; if 1, restore PV=1
-done:
+        lda     (0x79D0)        ; load PV-byte (bit 0 = desired PV state)
+        psh     a               ; save it
+        rpv                     ; set PV=0 for our use
+        ; ... (access something at 8000-BFFF with PV=0) ...
+        pop     a               ; restore PV-byte
+        bii     a,0x01          ; test bit 0
+        bzs     DONE            ; if 0, PV stays 0 (rpv already done)
+        spv                     ; if 1, restore PV=1
+DONE:
 ```
 
 This pattern appears dozens of times in the PC-1500 ROM disassembly. Any third-party module using PV for its own banking must account for the system ROM calling SPV/RPV at any time during BASIC execution, overriding the module's bank selection.

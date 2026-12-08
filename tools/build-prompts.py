@@ -18,7 +18,7 @@ SV = "Firmware/PC-1500-System-Variables.md"
 RR = "Firmware/PC-1500-ROM-Routines.md"
 # (file, heading prefix) in the order of the finished prompt; None = the text before the first ## of the guide
 ORDER = [(G, None), (G, "Quick Reference Card"), (AR, "Architecture Overview"), (AR, "Registers and Flags"),
-         (AR, "Addressing Mode Reference"), (AR, "Memory Access and Bank Switching"), (G, "sdas Assembler Syntax"),
+         (AR, "Addressing Mode Reference"), (AR, "Memory Access and Bank Switching"), (G, "cuasm Assembler Syntax"),
          (AR, "What Doesn"), (G, "Common Patterns and Idioms"), (IS, "Instruction Set Reference"),
          (SV, "PC-1500 System Reference"), (RR, "ROM Subroutine Reference"), (G, "Common Assembler Macros"),
          (G, "Appendix: Converting"), (G, "Writing a User Guide")]

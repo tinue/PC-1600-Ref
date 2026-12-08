@@ -18,9 +18,9 @@ There is no PC-1600 BASIC authoring prompt yet.
 <!-- files:begin -->
 | File | Model | Status | KB | What it answers |
 |---|---|---|---|---|
-| [LH5801-Assembly-Guide.md](LH5801-Assembly-Guide.md) | 1500 | cited | 31 | Quick reference card, sdas assembler syntax, idioms, TASM conversion, how to write a user guide. Part of the prompt. |
+| [LH5801-Assembly-Guide.md](LH5801-Assembly-Guide.md) | 1500 | cited | 31 | Quick reference card, cuasm assembler syntax, idioms, converting other assemblers' sources, how to write a user guide. Part of the prompt. |
 | [PC-1600-BASIC-Porting.md](PC-1600-BASIC-Porting.md) | 1600 | cited | 3 | Where PC-1600 BASIC is documented and the PC-1500 to PC-1600 porting gotchas. |
 | [PC-1600-Z80-Assembly-Guide.md](PC-1600-Z80-Assembly-Guide.md) | 1600 | cited | 8 | Writing SC-7852 machine code: number encodings, calling BASIC math, conversions, bank-aware code (first pass). |
-| [LH5801-Assembly-Prompt.md](prompts/LH5801-Assembly-Prompt.md) | 1500+1600 | generated | 127 | Paste-ready LH5801 assembly prompt, built from the parts by `tools/build-prompts.py`. |
+| [LH5801-Assembly-Prompt.md](prompts/LH5801-Assembly-Prompt.md) | 1500+1600 | generated | 126 | Paste-ready LH5801 assembly prompt, built from the parts by `tools/build-prompts.py`. |
 | [PC-1500-BASIC-Prompt.md](prompts/PC-1500-BASIC-Prompt.md) | 1500 | cited | 32 | Paste-ready prompt: Sharp BASIC programmer role, device limits, coding style, keyword reference. |
 <!-- files:end -->

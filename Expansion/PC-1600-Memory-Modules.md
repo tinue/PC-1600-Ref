@@ -275,8 +275,8 @@ If direct Port 28H wiring is insufficient, write a machine-language driver that:
 2. Manages the 8 banks -- 4 vertical banks x 2 PVOUT halves each -- by writing the vertical-bank number to Port 28H and setting PVOUT for the half:
 
 ```asm
-LD A,<vertical_bank>  ; 0-3
-OUT (28H),A            ; Select vertical bank in Slot 2
+        ld      a, VBANK        ; the vertical bank, 0-3
+        out     (0x28), a       ; select the vertical bank in Slot 2
 ; then RPV/SPV or the module's own PVOUT-equivalent logic selects the 16KB half
 ```
 

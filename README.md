@@ -131,7 +131,7 @@ Some documents name sibling projects by repository name. None of their contents 
 | `Sharp-BASIC-Ref` | BASIC references (above) | [github.com/tinue/Sharp-BASIC-Ref](https://github.com/tinue/Sharp-BASIC-Ref) |
 | `Sharp-Data-Exchange` | Serial transfer, BASIC tokenizer and floppy-image tool | [github.com/tinue/Sharp-Data-Exchange](https://github.com/tinue/Sharp-Data-Exchange) |
 | `SharpBasicPlugin` | IDE plugin for Sharp BASIC | [github.com/tinue/SharpBasicPlugin](https://github.com/tinue/SharpBasicPlugin) |
-| `sdcc-pc1500` | External: LH5801 assembler/linker | [github.com/pchambre/sdcc-pc1500](https://github.com/pchambre/sdcc-pc1500) |
+| `Calc-U-Asm` | cuasm, the assembler and disassembler for the LH5801, LH5803 and Z-80 | [github.com/tinue/Calc-U-Asm](https://github.com/tinue/Calc-U-Asm) |
 
 Material behind this repository (collected manuals, downloads, ROM work in progress) is in private repositories and is not published.
 

@@ -81,8 +81,7 @@ BASIC language references are in `$BAS`: `PC-1500-BASIC-Reference.md`, `PC-1600-
 
 ## Tools
 
-- **LH5801 assembler**: `sdaslh5801` → `sdld` → `makebin` from [sdcc-pc1500](https://github.com/pchambre/sdcc-pc1500); the recipe is in the LH5801 assembly guide.
-- **Z-80 assembler (PC-1600)**: [zasm](https://github.com/Megatokio/zasm) (`zasm -uwy src.asm src.lst src.bin`), or `sdasz80` from sdcc-pc1500.
+- **Assembler (LH5801, LH5803, Z-80)**: [cuasm](https://github.com/tinue/Calc-U-Asm) (`cuasm src.asm`, `--list` for a listing); the syntax is in the LH5801 assembly guide. `cuasm convert --from sdas|tasm|zasm` turns a source written for another assembler into cuasm syntax.
 - **Running programs**: `$EMU` (Calc-U-1600) with a Qt GUI and a headless harness that takes `.pc1500`/`.pc1500a`/`.pc1600`
   presets; see `$EMU/CLAUDE.md` and its help.
 

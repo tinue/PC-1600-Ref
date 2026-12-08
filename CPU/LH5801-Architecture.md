@@ -110,7 +110,7 @@ Critical for AI code generation: the LH5801 cannot do these things. Do not hallu
 - **No 16-bit load immediate** — `ldi` only loads 8-bit values into byte registers (XL, XH, etc.) or a 16-bit address into S. To set X to 0xC000 you must write `ldi xh,0xC0` then `ldi xl,0x00`.
 - **No memory-to-memory copy** — all copies must go through A: `lda (src)` then `sta (dst)`. Use `tin` in a loop for block copies.
 - **No multiply or divide** — use ROM math routines (see ROM Subroutine Reference) or implement in software.
-- **No bitwise NOT of A** — use `eai 0xFF` (XOR A with 0xFF) to invert all bits.
+- **No bitwise NOT of A** — use `eai a,0xFF` (XOR A with 0xFF) to invert all bits.
 - **No stack pointer arithmetic** — there is no `ADD s,n`. Adjust S by using `ldx s` / `adr x` / `stx s`.
 - **No conditional call or return** — all conditionals are relative branches (`bzs`, `bcr`, etc.). To call conditionally: branch over an `sjp`; to return conditionally: branch over an `rtn`.
 - **No indirect jump through register** — `jmp` always uses an absolute address. `stx p` (opcode `0xFD 0x5E`) loads P from X and can be used as a register-indirect jump. `vej` is ROM-vector only.

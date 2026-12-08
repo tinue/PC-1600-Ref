@@ -23,7 +23,7 @@
 ;   the region and the test excludes the program image.
 ;
 ;   Assemble:
-;     tasm -5801 -x7 -g3 memtest.asm memtest.bin
+;     cuasm memtest.asm            (writes memtest.bin)
 ;
 ;   Transfer to PC-1500(A) -- on the computer:
 ;     java -jar SharpDataExchange.jar put --device pc1500a \
@@ -86,11 +86,11 @@
 ;------------------------------------------------------------------------------
 ; System addresses
 ;------------------------------------------------------------------------------
-CURSOR_PTR   .EQU $7875      ; 1 byte: current LCD column position (0..$9C)
-BASPRG_ENDH  .EQU $7867      ; 16-bit pointer to end of BASIC program (big-endian)
-BASPRG_ENDL  .EQU $7868
-VAR_STARTH   .EQU $7899      ; 16-bit pointer to start of variable area (big-endian)
-VAR_STARTL   .EQU $789A
+CURSOR_PTR = 0x7875          ; 1 byte: current LCD column position (0..$9C)
+BASPRG_ENDH = 0x7867         ; 16-bit pointer to end of BASIC program (big-endian)
+BASPRG_ENDL = 0x7868
+VAR_STARTH = 0x7899          ; 16-bit pointer to start of variable area (big-endian)
+VAR_STARTL = 0x789A
 
 ;------------------------------------------------------------------------------
 ; Data area addresses  (defined as labels at end of file; no fixed EQU)
@@ -101,7 +101,8 @@ VAR_STARTL   .EQU $789A
 ;
 ; Entry:  Xreg = pass count (BASIC marshals the numeric variable into Xreg)
 ;------------------------------------------------------------------------------
-    .org $7C01
+    .cpu    lh5801
+    .org    0x7C01
 
 MEMTEST:
     ;------------------------------------------------------------------
@@ -109,21 +110,21 @@ MEMTEST:
     ;------------------------------------------------------------------
     ; Only the low byte of the pass count is used (1..255).
     ; Reject if XL == 0 (handles N=0 and N=256, 512, etc.).
-    LDI     A, $00
-    CPA     XL          ; flags = $00 - XL
-    BZR     COUNT_OK    ; XL != 0 -> count is nonzero, proceed
+    ldi     a, 0x00
+    cpa     xl          ; flags = $00 - XL
+    bzr     COUNT_OK    ; XL != 0 -> count is nonzero, proceed
     ; Count is zero -- mark as "not run" and return.
-    LDI     XH, $00
-    LDI     XL, $02
-    SCF                 ; carry set -> BASIC writes X register back to variable
-    RTN
+    ldi     xh, 0x00
+    ldi     xl, 0x02
+    sec                 ; carry set -> BASIC writes X register back to variable
+    rtn
 
 COUNT_OK:
     ;------------------------------------------------------------------
     ; 2. Save pass count to memory (low byte only, 1..255)
     ;------------------------------------------------------------------
-    LDA  XL
-    STA  (PASS_CNTL)
+    lda     xl
+    sta     (PASS_CNTL)
 
     ;------------------------------------------------------------------
     ; 3. Compute test range
@@ -135,48 +136,48 @@ COUNT_OK:
     ;------------------------------------------------------------------
 
     ; --- TST_START = BASPRG_END + 1 ---
-    LDA  (BASPRG_ENDH)
-    STA  XH
-    LDA  (BASPRG_ENDL)
-    STA  XL
-    INC  X                  ; X = BASPRG_END + 1  (16-bit, no flags)
-    LDA  XH
-    STA  (TST_STARTH)
-    LDA  XL
-    STA  (TST_STARTL)
+    lda     (BASPRG_ENDH)
+    sta     xh
+    lda     (BASPRG_ENDL)
+    sta     xl
+    inc     x               ; X = BASPRG_END + 1  (16-bit, no flags)
+    lda     xh
+    sta     (TST_STARTH)
+    lda     xl
+    sta     (TST_STARTL)
 
     ; --- TST_END = Start of variable area - 1 ---
-    LDA (VAR_STARTH)
-    STA XH
-    LDA (VAR_STARTL)
-    STA XL
-    DEC X
-    LDA XH
-    STA (TST_ENDH)
-    LDA XL
-    STA (TST_ENDL)
+    lda     (VAR_STARTH)
+    sta     xh
+    lda     (VAR_STARTL)
+    sta     xl
+    dec     x
+    lda     xh
+    sta     (TST_ENDH)
+    lda     xl
+    sta     (TST_ENDL)
 
     ;------------------------------------------------------------------
     ; 3b. Compute BYTE_CNT = TST_END - TST_START + 1  (byte count)
     ;------------------------------------------------------------------
-    SEC
-    LDA  (TST_ENDL)
-    SBC  (TST_STARTL)       ; A = TST_ENDL - TST_STARTL (C carries)
-    STA  XL
-    LDA  (TST_ENDH)
-    SBC  (TST_STARTH)       ; A = TST_ENDH - TST_STARTH - NOT(C)
-    STA  XH
-    INC  X                  ; +1: inclusive range
-    LDA  XH
-    STA  (BYTE_CNTH)
-    LDA  XL
-    STA  (BYTE_CNTL)
+    sec
+    lda     (TST_ENDL)
+    sbc     (TST_STARTL)    ; A = TST_ENDL - TST_STARTL (C carries)
+    sta     xl
+    lda     (TST_ENDH)
+    sbc     (TST_STARTH)    ; A = TST_ENDH - TST_STARTH - NOT(C)
+    sta     xh
+    inc     x               ; +1: inclusive range
+    lda     xh
+    sta     (BYTE_CNTH)
+    lda     xl
+    sta     (BYTE_CNTL)
 
     ;------------------------------------------------------------------
     ; 3c. Initialise pass counter
     ;------------------------------------------------------------------
-    LDI  A,$00
-    STA  (PASS_NUML)
+    ldi     a,0x00
+    sta     (PASS_NUML)
 
     ;------------------------------------------------------------------
     ; 4. Pass loop  (8-bit PASS_CNT, decremented after each full pass)
@@ -185,10 +186,10 @@ PASS_LOOP:
     ;------------------------------------------------------------------
     ; 4a. Increment PASS_NUM and show progress
     ;------------------------------------------------------------------
-    LDA  (PASS_NUML)
-    INC  A
-    STA  (PASS_NUML)
-    SJP  SHOW_PROGRESS
+    lda     (PASS_NUML)
+    inc     a
+    sta     (PASS_NUML)
+    sjp     SHOW_PROGRESS
 
     ;------------------------------------------------------------------
     ; 5. Pattern loop -- 4 patterns from PAT_TABLE
@@ -196,149 +197,153 @@ PASS_LOOP:
     ;    UL = LOP counter (4 -> 1)
     ;    PSH/POP wraps the inner write/verify phases so Y and UL survive.
     ;------------------------------------------------------------------
-    LDI  YH, (PAT_TABLE)>>8
-    LDI  YL, (PAT_TABLE)&$FF
-    LDI  UL, 3
+    ldi     yh, (PAT_TABLE)>>8
+    ldi     yl, (PAT_TABLE)&0xFF
+    ldi     ul, 3
 
 PAT_LOOP:
-    LIN  Y                  ; A = current pattern, Y++
-    STA  (PAT_NOW)          ; save pattern for inner loops
-    PSH  Y                  ; save pattern-table pointer
-    PSH  U                  ; save UL loop counter
+    lin     y               ; A = current pattern, Y++
+    sta     (PAT_NOW)       ; save pattern for inner loops
+    psh     y               ; save pattern-table pointer
+    psh     u               ; save UL loop counter
 
     ;------------------------------------------------------------------
     ; 5a. Write phase: fill [TST_START .. TST_END] with PAT_NOW
     ;------------------------------------------------------------------
-    LDA  (TST_STARTH) \ STA  XH
-    LDA  (TST_STARTL) \ STA  XL
+    lda     (TST_STARTH)
+    sta     xh
+    lda     (TST_STARTL)
+    sta     xl
 
 WRITE_LOOP:
-    LDA  (PAT_NOW)
-    STA  (X)
+    lda     (PAT_NOW)
+    sta     (x)
     ; Check X == TST_END  (end of region, last byte just written)
-    LDA  XH
-    CPA  (TST_ENDH)         ; Z=1 if XH matches
-    BZR  WRITE_INC          ; Z=0: XH differs, not done
-    LDA  XL
-    CPA  (TST_ENDL)         ; Z=1 if XL also matches
-    BZR  WRITE_INC          ; Z=0: same high byte but different low byte
-    BCH  WRITE_DONE         ; X == TST_END: finished writing
+    lda     xh
+    cpa     (TST_ENDH)      ; Z=1 if XH matches
+    bzr     WRITE_INC       ; Z=0: XH differs, not done
+    lda     xl
+    cpa     (TST_ENDL)      ; Z=1 if XL also matches
+    bzr     WRITE_INC       ; Z=0: same high byte but different low byte
+    bch     WRITE_DONE      ; X == TST_END: finished writing
 WRITE_INC:
-    INC  X
-    BCH  WRITE_LOOP
+    inc     x
+    bch     WRITE_LOOP
 WRITE_DONE:
     ;------------------------------------------------------------------
     ; 5b. Verify phase: read back [TST_START .. TST_END], compare PAT_NOW
     ;------------------------------------------------------------------
-    LDA  (TST_STARTH) \ STA  XH
-    LDA  (TST_STARTL) \ STA  XL
+    lda     (TST_STARTH)
+    sta     xh
+    lda     (TST_STARTL)
+    sta     xl
 
 VERIFY_LOOP:
-    LDA  (X)                ; read byte under test
-    CPA  (PAT_NOW)          ; C=1 if (X)>=pattern; Z=1 if equal
-    BZR  VERIFY_FAIL        ; Z=0: mismatch -> fail
+    lda     (x)             ; read byte under test
+    cpa     (PAT_NOW)       ; C=1 if (X)>=pattern; Z=1 if equal
+    bzr     VERIFY_FAIL     ; Z=0: mismatch -> fail
     ; Check X == TST_END
-    LDA  XH
-    CPA  (TST_ENDH)
-    BZR  VERIFY_INC
-    LDA  XL
-    CPA  (TST_ENDL)
-    BZR  VERIFY_INC
-    BCH  VERIFY_DONE
+    lda     xh
+    cpa     (TST_ENDH)
+    bzr     VERIFY_INC
+    lda     xl
+    cpa     (TST_ENDL)
+    bzr     VERIFY_INC
+    bch     VERIFY_DONE
 VERIFY_INC:
-    INC  X
-    BCH  VERIFY_LOOP
+    inc     x
+    bch     VERIFY_LOOP
 VERIFY_DONE:
     ;------------------------------------------------------------------
     ; 5c. Check for Break key (once per pattern = 4x per pass)
     ;------------------------------------------------------------------
-    VMJ  $A6                ; Z=0 if Break/ON key pressed (guide may be inverted)
-    BZR  PAT_BREAK          ; Z=0 -> pressed -> exit cleanly
+    vmj     0xA6            ; Z=0 if Break/ON key pressed (guide may be inverted)
+    bzr     PAT_BREAK       ; Z=0 -> pressed -> exit cleanly
 
     ;------------------------------------------------------------------
     ; 5d. Pattern sub-loop control
     ;------------------------------------------------------------------
-    POP  U                  ; restore UL
-    POP  Y                  ; restore Y (points to next pattern)
-    LOP  UL, PAT_LOOP       ; UL--; branch back if UL > 0
+    pop     u               ; restore UL
+    pop     y               ; restore Y (points to next pattern)
+    lop     ul, PAT_LOOP    ; UL--; branch back if UL > 0
 
     ;------------------------------------------------------------------
     ; 6. Decrement 8-bit PASS_CNT; loop if not zero
     ;------------------------------------------------------------------
-    SEC                     ; C=1: no borrow bias for SBI
-    LDA  (PASS_CNTL)
-    SBI  A,$01              ; A = PASS_CNTL - 1
-    STA  (PASS_CNTL)
-    BZR  PASS_LOOP          ; not zero -> another pass
-    BCH  MT_SUCCESS         ; zero -> all passes done -> success
+    sec                     ; C=1: no borrow bias for SBI
+    lda     (PASS_CNTL)
+    sbi     a,0x01          ; A = PASS_CNTL - 1
+    sta     (PASS_CNTL)
+    bzr     PASS_LOOP       ; not zero -> another pass
+    bch     MT_SUCCESS      ; zero -> all passes done -> success
 
     ;------------------------------------------------------------------
     ; 7. BREAK: balance stack from PAT_LOOP, return X=3 (no message)
     ;------------------------------------------------------------------
 PAT_BREAK:
-    POP  U                  ; discard PSH U from PAT_LOOP (balances stack)
-    POP  Y                  ; discard PSH Y from PAT_LOOP
+    pop     u               ; discard PSH U from PAT_LOOP (balances stack)
+    pop     y               ; discard PSH Y from PAT_LOOP
 
 MT_BREAK:
-    LDI  XH,$00
-    LDI  XL,$03             ; 3 = aborted by Break key
-    SEC
-    RTN
+    ldi     xh,0x00
+    ldi     xl,0x03         ; 3 = aborted by Break key
+    sec
+    rtn
 
     ;------------------------------------------------------------------
     ; 9. SUCCESS: display "RAM test passed", hold 2 s, return X=0
     ;------------------------------------------------------------------
 MT_SUCCESS:
-    VEJ  (F2)               ; clear LCD
-    LDI  A,$00
-    STA  (CURSOR_PTR)       ; cursor to column 0
-    LDI  UH,(MSG_OK)>>8
-    LDI  UL,(MSG_OK)&$FF
-    LDI  A,15
-    VMJ  $92                ; display "RAM test passed" (15 chars) at cursor
-    SJP  DELAY_2S
-    LDI  XH,$00
-    LDI  XL,$00
-    SEC                     ; C=1: BASIC writes X back to variable
-    RTN
+    vej     0xF2            ; clear LCD
+    ldi     a,0x00
+    sta     (CURSOR_PTR)    ; cursor to column 0
+    ldi     uh,(MSG_OK)>>8
+    ldi     ul,(MSG_OK)&0xFF
+    ldi     a,15
+    vmj     0x92            ; display "RAM test passed" (15 chars) at cursor
+    sjp     DELAY_2S
+    ldi     xh,0x00
+    ldi     xl,0x00
+    sec                     ; C=1: BASIC writes X back to variable
+    rtn
 
     ;------------------------------------------------------------------
     ; VERIFY_FAIL: save the failing address, fall into MT_FAIL (10)
     ;------------------------------------------------------------------
 VERIFY_FAIL:
-    POP  U                  ; discard PSH U from PAT_LOOP (balances stack)
-    POP  Y                  ; discard PSH Y from PAT_LOOP
-    LDA  XH
-    STA  (FAIL_ADDRH)
-    LDA  XL
-    STA  (FAIL_ADDRL)
+    pop     u               ; discard PSH U from PAT_LOOP (balances stack)
+    pop     y               ; discard PSH Y from PAT_LOOP
+    lda     xh
+    sta     (FAIL_ADDRH)
+    lda     xl
+    sta     (FAIL_ADDRL)
     ; fall through to MT_FAIL
 
     ;------------------------------------------------------------------
     ; 10. FAIL: display "RAM test failed", hold 2 s, return X=1
     ;------------------------------------------------------------------
 MT_FAIL:
-    VEJ  (F2)               ; clear LCD
-    LDI  A,$00
-    STA  (CURSOR_PTR)       ; cursor to column 0
-    LDI  UH,(MSG_FAIL)>>8
-    LDI  UL,(MSG_FAIL)&$FF
-    LDI  A,15
-    VMJ  $92                ; display "RAM test failed" (15 chars) at cursor
-    SJP  DELAY_2S
-    LDI  XH,$00
-    LDI  XL,$01
-    SEC
-    RTN
+    vej     0xF2            ; clear LCD
+    ldi     a,0x00
+    sta     (CURSOR_PTR)    ; cursor to column 0
+    ldi     uh,(MSG_FAIL)>>8
+    ldi     ul,(MSG_FAIL)&0xFF
+    ldi     a,15
+    vmj     0x92            ; display "RAM test failed" (15 chars) at cursor
+    sjp     DELAY_2S
+    ldi     xh,0x00
+    ldi     xl,0x01
+    sec
+    rtn
 
     ;------------------------------------------------------------------
     ; 9. ZERO PASSES: return X=2, no display change
     ;------------------------------------------------------------------
 MT_ZERO_PASSES:
-    LDI  XH,$00
-    LDI  XL,$02
-    SEC
-    RTN
+    ldi     xh,0x00
+    ldi     xl,0x02
+    sec
+    rtn
 
 ;==============================================================================
 ; BYTE_TO_HEX
@@ -354,17 +359,20 @@ MT_ZERO_PASSES:
 ; Modified: A, X, Y (Y saved and restored internally)
 ;==============================================================================
 BYTE_TO_HEX:
-    PSH  A                  ; save full byte
+    psh     a               ; save full byte
     ; High nibble: shift right 4 (SHR fills bit7 with 0, shifts into C)
-    SHR \ SHR \ SHR \ SHR  ; A = bits 7-4 of original (high nibble)
-    SJP  NIB_TO_ASCII
-    SIN  X                  ; (X) = ASCII char, X++
+    shr
+    shr
+    shr
+    shr                    ; A = bits 7-4 of original (high nibble)
+    sjp     NIB_TO_ASCII
+    sin     x               ; (X) = ASCII char, X++
     ; Low nibble
-    POP  A
-    ANI  A,$0F              ; A = bits 3-0 (low nibble); C unchanged but unused
-    SJP  NIB_TO_ASCII
-    SIN  X                  ; (X) = ASCII char, X++
-    RTN
+    pop     a
+    ani     a,0x0F          ; A = bits 3-0 (low nibble); C unchanged but unused
+    sjp     NIB_TO_ASCII
+    sin     x               ; (X) = ASCII char, X++
+    rtn
 
 ;==============================================================================
 ; NIB_TO_ASCII
@@ -376,13 +384,13 @@ BYTE_TO_HEX:
 ; Modified: A, Y (Y saved and restored)
 ;==============================================================================
 NIB_TO_ASCII:
-    PSH  Y
-    LDI  YH,(NIB_TABLE)>>8
-    LDI  YL,(NIB_TABLE)&$FF
-    ADR  Y                  ; Y = NIB_TABLE + A  (ADR ignores input carry)
-    LDA  (Y)                ; A = NIB_TABLE[nibble]
-    POP  Y
-    RTN
+    psh     y
+    ldi     yh,(NIB_TABLE)>>8
+    ldi     yl,(NIB_TABLE)&0xFF
+    adr     y               ; Y = NIB_TABLE + A  (ADR ignores input carry)
+    lda     (y)             ; A = NIB_TABLE[nibble]
+    pop     y
+    rtn
 
 ;==============================================================================
 ; SHOW_PROGRESS
@@ -397,49 +405,49 @@ NIB_TO_ASCII:
 ; Modified: A, X, Y, U  (no stack imbalance on return)
 ;==============================================================================
 SHOW_PROGRESS:
-    VEJ  (F2)               ; clear LCD
-    LDI  A,$00
-    STA  (CURSOR_PTR)       ; cursor to column 0
+    vej     0xF2            ; clear LCD
+    ldi     a,0x00
+    sta     (CURSOR_PTR)    ; cursor to column 0
 
     ; X = write pointer into DISP_BUF
-    LDI  XH,(DISP_BUF)>>8
-    LDI  XL,(DISP_BUF)&$FF
+    ldi     xh,(DISP_BUF)>>8
+    ldi     xl,(DISP_BUF)&0xFF
 
     ; --- Copy "Pass: &" (7 bytes) into DISP_BUF ---
-    LDI  YH,(MSG_PASS)>>8
-    LDI  YL,(MSG_PASS)&$FF
-    LDI  UL,6
+    ldi     yh,(MSG_PASS)>>8
+    ldi     yl,(MSG_PASS)&0xFF
+    ldi     ul,6
 SPRG_CP1:
-    LIN  Y
-    SIN  X
-    LOP  UL,SPRG_CP1
+    lin     y
+    sin     x
+    lop     ul,SPRG_CP1
 
     ; --- Pass number: 2 hex chars from PASS_NUML ---
-    LDA  (PASS_NUML)
-    SJP  BYTE_TO_HEX        ; writes 2 hex chars at [X], X += 2
+    lda     (PASS_NUML)
+    sjp     BYTE_TO_HEX     ; writes 2 hex chars at [X], X += 2
 
     ; --- Copy ", Bytes: &" (10 bytes) into DISP_BUF ---
-    LDI  YH,(MSG_BYTES)>>8
-    LDI  YL,(MSG_BYTES)&$FF
-    LDI  UL,9
+    ldi     yh,(MSG_BYTES)>>8
+    ldi     yl,(MSG_BYTES)&0xFF
+    ldi     ul,9
 SPRG_CP2:
-    LIN  Y
-    SIN  X
-    LOP  UL,SPRG_CP2
+    lin     y
+    sin     x
+    lop     ul,SPRG_CP2
 
     ; --- Byte count: 4 hex chars (high byte then low byte) ---
-    LDA  (BYTE_CNTH)
-    SJP  BYTE_TO_HEX        ; writes high 2 hex chars, X += 2
-    LDA  (BYTE_CNTL)
-    SJP  BYTE_TO_HEX        ; writes low  2 hex chars, X += 2
+    lda     (BYTE_CNTH)
+    sjp     BYTE_TO_HEX     ; writes high 2 hex chars, X += 2
+    lda     (BYTE_CNTL)
+    sjp     BYTE_TO_HEX     ; writes low  2 hex chars, X += 2
 
     ; --- Display "Pass: &XX, Bytes: &YYYY" = 23 chars ---
-    LDI  UH,(DISP_BUF)>>8
-    LDI  UL,(DISP_BUF)&$FF
-    LDI  A,23
-    VMJ  $92
+    ldi     uh,(DISP_BUF)>>8
+    ldi     ul,(DISP_BUF)&0xFF
+    ldi     a,23
+    vmj     0x92
 
-    RTN
+    rtn
 
 ;==============================================================================
 ; DELAY_2S
@@ -451,48 +459,46 @@ SPRG_CP2:
 ; Modified: U, A
 ;==============================================================================
 DELAY_2S:
-    LDI  UH,$00
-    LDI  UL,$80             ; 128 * 15.625 ms = 2000 ms
-    VMJ  $AC
-    RTN
+    ldi     uh,0x00
+    ldi     ul,0x80         ; 128 * 15.625 ms = 2000 ms
+    vmj     0xAC
+    rtn
 
 ;==============================================================================
 ; Read-only data  (placed contiguously after code -- no .org gaps)
 ;==============================================================================
 PAT_TABLE:
-    .BYTE $55,$AA,$FF,$00   ; four test patterns
+    .db     0x55, 0xAA, 0xFF, 0x00 ; four test patterns
 
 MSG_OK:
-    .TEXT "RAM test passed" ; 15 bytes, no terminator (length passed explicitly)
+    .db     "RAM test passed" ; 15 bytes, no terminator (length passed explicitly)
 
 MSG_FAIL:
-    .TEXT "RAM test failed" ; 15 bytes
+    .db     "RAM test failed" ; 15 bytes
 
 MSG_PASS:
-    .TEXT "Pass: &"         ; 7 bytes
+    .db     "Pass: &"       ; 7 bytes
 
 MSG_BYTES:
-    .TEXT ", Bytes: &"      ; 10 bytes
+    .db     ", Bytes: &"    ; 10 bytes
 
 NIB_TABLE:
-    .TEXT "0123456789ABCDEF"
+    .db     "0123456789ABCDEF"
 
 ;==============================================================================
 ; Uninitialised variables  (placeholder .BYTE 0; values written at runtime)
 ;==============================================================================
-PAT_NOW:    .BYTE $00               ; current pattern being applied
-PASS_CNTL:  .BYTE $00               ; remaining pass count (1..255)
-TST_STARTH: .BYTE $00               ; test region start address, high byte
-TST_STARTL: .BYTE $00               ; test region start address, low byte
-TST_ENDH:   .BYTE $00               ; test region end address, high byte
-TST_ENDL:   .BYTE $00               ; test region end address, low byte
-FAIL_ADDRH: .BYTE $00               ; first failing address, high byte
-FAIL_ADDRL: .BYTE $00               ; first failing address, low byte
-BYTE_CNTH:  .BYTE $00               ; byte count of test region, high
-BYTE_CNTL:  .BYTE $00               ; byte count of test region, low
-PASS_NUML:  .BYTE $00               ; current pass number (1..255)
-DISP_BUF:  .BYTE $00,$00,$00,$00,$00,$00,$00,$00 ; SHOW_PROGRESS: display build buffer
-           .BYTE $00,$00,$00,$00,$00,$00,$00,$00 ; (24 bytes: "Pass: &XX, Bytes: &YYYY" = 23)
-           .BYTE $00,$00,$00,$00,$00,$00,$00,$00
-
-    .END
+PAT_NOW: .db     0x00               ; current pattern being applied
+PASS_CNTL: .db     0x00             ; remaining pass count (1..255)
+TST_STARTH: .db     0x00            ; test region start address, high byte
+TST_STARTL: .db     0x00            ; test region start address, low byte
+TST_ENDH: .db     0x00              ; test region end address, high byte
+TST_ENDL: .db     0x00              ; test region end address, low byte
+FAIL_ADDRH: .db     0x00            ; first failing address, high byte
+FAIL_ADDRL: .db     0x00            ; first failing address, low byte
+BYTE_CNTH: .db     0x00             ; byte count of test region, high
+BYTE_CNTL: .db     0x00             ; byte count of test region, low
+PASS_NUML: .db     0x00             ; current pass number (1..255)
+DISP_BUF: .db     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ; SHOW_PROGRESS: display build buffer
+           .db     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 ; (24 bytes: "Pass: &XX, Bytes: &YYYY" = 23)
+           .db     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00

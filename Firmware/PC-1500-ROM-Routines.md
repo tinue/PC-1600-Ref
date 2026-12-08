@@ -23,7 +23,7 @@ Many routines consume inline bytes placed immediately after the call opcode. The
     vmj  0x00            ; CD 00 -- range-check ul in [P1..P2)
     .db 0x20           ; P1 -- lower bound
     .db 0x7F           ; P2 -- first value ABOVE the range (exclusive)
-    .db OUT_OF_RANGE-.-1  ; P3 -- relative forward branch if out of range
+    .db OUT_OF_RANGE-$-1  ; P3 -- relative forward branch if out of range
     ; falls through here if 0x20 <= ul < 0x7F
 OUT_OF_RANGE:
 ```

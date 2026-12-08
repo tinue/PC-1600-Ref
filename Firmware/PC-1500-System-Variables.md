@@ -349,7 +349,7 @@ MY_STR_ROUTINE:
 ### VEJ Vector Table (ROM-defined, 0xFFC0–0xFFFE)
 
 The VEJ instruction jumps to the address stored at `0xFF00 + operand`. Valid operands: even values 0xC0–0xF6 (28 entries); the table's last four entries (0xF8–0xFE) are the interrupt and reset vectors, which VEJ can't call.
-**Syntax: `vej 0xnn` — a plain constant, e.g. `vej 0xDE`; not `vej (DE)`, which sdaslh5801 reads as a symbol.**
+**Syntax: `vej 0xnn` — a plain constant, e.g. `vej 0xDE`; not `vej DE`, which names a symbol, nor `vej (0xDE)`.**
 
 | Syntax | Addr | ROM Function |
 |---|---|---|

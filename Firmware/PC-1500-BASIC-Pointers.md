@@ -87,15 +87,15 @@ User assembly programs can retrieve memory information in two ways:
 Read the high byte directly from the system variable:
 ```assembly
 ; For PC-1500A / PC2:
-LDI  XH, $7A
-LDI  XL, $13
-LDA  (X)        ; Acc = High byte of RAM limit
+ldi  xh,0x7A
+ldi  xl,0x13
+lda  (x)        ; Acc = High byte of RAM limit
 ```
 
 ### Calling ROM Routines
 Call the built-in memory calculation routine to get the number of free bytes returned in the `U` register pair:
 ```assembly
-SJP  $DFEE      ; Call MEM_IN_UREG
+sjp  0xDFEE     ; Call MEM_IN_UREG
 ; Result: UH = high byte, UL = low byte
 ```
 

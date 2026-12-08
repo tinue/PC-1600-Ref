@@ -13,7 +13,7 @@ The processors: LH5801 (PC-1500, PC-1500A, and the PC-1600's LH5803 side), the Z
 | File | Model | Status | KB | What it answers |
 |---|---|---|---|---|
 | [LH5801-Architecture.md](LH5801-Architecture.md) | 1500+1600 | cited | 8 | LH5801 registers, flags, addressing modes, ME0/ME1, limitations (what the CPU lacks). |
-| [LH5801-Instruction-Set.md](LH5801-Instruction-Set.md) | 1500+1600 | cited | 45 | Complete LH5801 instruction set with opcodes, flags and timing (reference table, exempt from the size cap). |
+| [LH5801-Instruction-Set.md](LH5801-Instruction-Set.md) | 1500+1600 | cited | 46 | Complete LH5801 instruction set with opcodes, flags and timing (reference table, exempt from the size cap). |
 | [LH5801-PU-PV-Signals.md](LH5801-PU-PV-Signals.md) | 1500+1600 | cited | 12 | The PU/PV flip-flop pins of the LH5801 and their role on the expansion connector (PV path in the PC-1600). |
 | [PC-1600-LH5803-Memory-View.md](PC-1600-LH5803-Memory-View.md) | 1600 | cited | 16 | How the LH5803 sees memory: same silicon, different address space; dual-processor hand-off. |
 | [PC-1600-LH5803.md](PC-1600-LH5803.md) | 1600 | cited | 18 | The LH5803 side: memory map, deltas to the LH5801, the CALLH parameter block, PC-1500 compatibility rules. |
