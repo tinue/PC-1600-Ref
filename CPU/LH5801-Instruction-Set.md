@@ -1110,7 +1110,7 @@ Pushes the return address onto the stack, then jumps to absolute address `pp`.
 #### VEJ — Vector Subroutine Jump (1-byte)
 Single-byte subroutine call. Pushes the return address, then jumps to the address stored at the vector table entry `(0xFF00 + operand)`.
 The vector table occupies addresses `0xFFC0–0xFFF6` in the PC-1500 ROM.
-There are 28 valid VEJ operands: the even values `0xC0`–`0xF6`. The vectors at `0xFFF8`–`0xFFFE` (interrupts, reset) can't be called with VEJ: the opcodes `0xF8`–`0xFE` are other instructions (`0xF9` REC, `0xFB` SEC, `0xFD` the prefix), and sdaslh5801 refuses them.
+There are 28 documented VEJ operands: the even values `0xC0`–`0xF6`. The even opcodes `0xF8`, `0xFA`, `0xFC` and `0xFE` are **undocumented VEJ** calls through the vectors at `0xFFF8`–`0xFFFE` (maskable interrupt, timer interrupt, non-maskable interrupt, reset): Jeff Birt's "Sharp lh5801 Opcode Tables" lists them as `VEJ (F8)` … `VEJ (FE)` (undocumented, 1 byte, 17 cycles), and Calc-U-1600's core runs them so (not yet measured on hardware). sdaslh5801 refuses them; cuasm assembles them as undocumented rows. The odd opcodes in that range are other instructions (`0xF9` REC, `0xFB` SEC, `0xFD` the prefix).
 **Flags:** Z is reset.
 
 **Syntax: `vej 0xnn` — a constant expression, written like any other number.** e.g. `vej 0xF2`. `vej (0xF2)` works too (a parenthesised expression), but **`vej (F2)` does not**: sdaslh5801 reads `F2` as a symbol name and fails with "VEJ Vector Must Be A Constant" (every vector starts with a letter, C–F). Checked against sdaslh5801 (`m5801mch.c`, `S_TYPVEJ`).
@@ -1118,6 +1118,7 @@ There are 28 valid VEJ operands: the even values `0xC0`–`0xF6`. The vectors at
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
 | `vej 0xnn` | `nn` (where nn = 0xC0..0xF6, even) | 1 | 17 |
+| `vej 0xnn` (undocumented) | `nn` (where nn = 0xF8..0xFE, even) | 1 | 17 |
 
 **PC-1500 VEJ Vector Table (partial -- ROM-defined subroutines):**
 
