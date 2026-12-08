@@ -110,12 +110,10 @@ You can use this repo as a model for your own skill: one repo of reference docum
 
 | Document | Summary |
 |---|---|
-| `PC-1500-BASIC-Reference.md` | Full PC-1500 BASIC language reference. |
-| `PC-1600-BASIC-Reference.md` | Full PC-1600 BASIC language reference, including Appendix H on PC-1500 ↔ PC-1600 compatibility. |
-| `PC-1600-Command-Dictionary.md` | Entries for the PC-1600's ≈200 commands, A–Z. |
-| `PC-1600-Error-Codes.md` / `Error-Codes.md` | Error-code tables for the PC-1600 and the PC-1500. |
-| `CE-150-Reference.md`, `CE-158-Reference.md` | BASIC commands for the CE-150 printer/plotter and the CE-158 interface. |
-| `Command-Index.md` | A–Z cross-index of every BASIC command on both machines. |
+| `PC-1500-BASIC-Reference.md`, `PC-1600-BASIC-Reference.md` | Full BASIC language reference per machine (PC-1600: with Appendix H on PC-1500 ↔ PC-1600 compatibility); also `PC-1403-BASIC-Reference.md`. |
+| `PC-1500-Command-Index.md`, `PC-1600-Command-Index.md` | A–Z index of every BASIC command of the machine, its peripherals' included. |
+| `PC-1500-Error-Codes.md`, `PC-1600-Error-Codes.md` | Error-code tables. |
+| `Keyword-Tokens.md` | Keyword token tables. |
 | `reference/Token-Mapping-Analysis.md` | BASIC token value map and device token allocation. |
 
 ## Related repositories
