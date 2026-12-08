@@ -107,7 +107,7 @@ keys:
   - wait: 2                   # seconds of calculator time
 ```
 
-The preset format, the app and the headless runner are described in Calc-U-1600's own help and developer documentation; a working example is `examples/machine-code/memtest_stock.pc1500` with its source `memtest.asm`.
+The preset format, the app and the headless runner are described in Calc-U-1600's own help and developer documentation; a working example is `examples/machine-code/memtest_stock.pc1500` with its source `memtest.asm`. A source with `.machine pc1500` also loads without a preset: **File ▸ Load Program…** (or a drop) takes the `.asm`, assembles it and loads its CE-158 file at its `.org`.
 
 ### Loading a program onto real hardware
 

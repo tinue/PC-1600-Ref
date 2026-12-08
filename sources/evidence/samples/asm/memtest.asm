@@ -23,10 +23,14 @@
 ;   the region and the test excludes the program image.
 ;
 ;   Assemble:
-;     cuasm memtest.asm            (writes memtest.bin)
+;     cuasm memtest.asm            (writes memtest.ce158.bin, the CE-158 file
+;                                   with load address $7C01; no .entry: the
+;                                   program is CALLed with N)
+;     cuasm --raw memtest.asm      (writes memtest.bin, the plain bytes)
 ;
 ;   Transfer to PC-1500(A) -- on the computer:
-;     sde put --device pc1500a --start-address 7C01 memtest.bin
+;     sde put memtest.asm          (assembles and sends the CE-158 file;
+;                                   or: sde put memtest.ce158.bin)
 ;   On the PC-1500(A), issue this first, then start the put command:
 ;     SETDEV U1,CI,CO
 ;     CLOADM
@@ -101,6 +105,7 @@ VAR_STARTL = 0x789A
 ; Entry:  Xreg = pass count (BASIC marshals the numeric variable into Xreg)
 ;------------------------------------------------------------------------------
     .cpu    lh5801
+    .machine pc1500
     .org    0x7C01
 
 MEMTEST:
