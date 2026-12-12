@@ -333,11 +333,14 @@ b6 inverted — §2.5) and **F** (LU-57813P). It sounds when either is asserted.
 
 ### 6.1 BEEP IOCS routines (TRM §3.10)
 
-Direct-call (`CALL <addr>`); both sound regardless of the BASIC `BEEP ON/OFF` setting.
+Direct-call (`CALL <addr>`). The TRM says both sound regardless of the BASIC `BEEP ON/OFF` setting. In the ROM they
+never look at the setting (F86BH b0) and only toggle 18H b7 [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@5EC5]. But
+`BEEP OFF` also clears 18H b6 [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@5F08], and that gates the buzzer (§2.5), so
+after `BEEP OFF` they are silent unless the caller sets b6 first (deduced from the gate, not tried on hardware).
 
 | Name | Entry | Params | Return |
 |---|---|---|---|
-| **BOUT** | `01B4H` | A = pitch (00H–FFH), BC = duration (0000H–FEFFH), DE = repeat count | CF = 0 ok / CF = 1 stopped by BREAK. Clobbers AF. |
+| **BOUT** | `01B4H` | A = pitch (00H–FFH), BC = duration (0000H–FEFFH), DE = repeat count (0 = no tone) | CF = 0 ok / CF = 1 stopped by BREAK. Clobbers AF. |
 | **SOUT** | `01B7H` | A = pitch, BC = duration (no repeat) | as BOUT |
 
 - **frequency = 1 300 000 / (166 + 22·A)** Hz

@@ -86,7 +86,8 @@ the A-register start-cause bitfield at the application entry point.
 Dispatched via **C = IOCS number, D = channel (00/01/02 = COM:/COM1:/COM2:), `CALL 01D8H`**:
 `CWCOM` 01H · `CRCOM` 02H · `CSNDA` 03H · `CRCVA` 04H · `CRCV1` 07H · `CSETHS` 0EH ·
 `CRESHS` 0FH · `CWOUTS` 10H · `CRCTRL` 11H · `CWDEV` 12H · `CRDEV` 13H · `CESND` 14H ·
-`CERCV` 15H · `CSBRK` 16H · `CSRCVB` 17H · `CCLRSB` 1BH · `CCLRRB` 1CH
+`CERCV` 15H · `CSBRK` 16H · `CSRCVB` 17H · `CCLRSB` 1BH · `CCLRRB` 1CH. The ROM has 19 more functions (00H, 05H, 06H,
+08H–0DH, …), listed in the same document
 
 ### §3.7 Printer — detail in [`PC-1600-CE-1600P-Printer-Plotter.md`](../Peripherals/PC-1600-CE-1600P-Printer-Plotter.md) §1
 
@@ -106,12 +107,13 @@ Dispatched via **C = IOCS number, `CALL Bank 5, 4008H`** (drive: 01H = X, 02H = 
 Dispatched via **C = IOCS number, `CALL 01D5H`**: `SINIT` 00H · `SBEEP` 01H · `SWRT` 02H ·
 `SRRT` 03H · `SWWT` 04H · `SRWT` 05H · `SWA1T` 06H · `SRA1T` 07H · `SWA2T` 08H ·
 `SRA2T` 09H · `SWMSK` 10H · `SRMSK` 11H · `SRIRQ` 12H · `SRINP` 13H · `SWPON` 14H ·
-`SRA0` 18H · `SRA1` 19H · `SRA2` 1AH · `SRPON` 21H · `SWAB` 22H · `SRAB` 23H · `SWA1A` 24H
+`SRA0` 18H · `SRA1` 19H · `SRA2` 1AH · `SRPON` 21H · `SWAB` 22H · `SRAB` 23H · `SWA1A` 24H. Undocumented ones (password
+0AH/0BH, reset cause 15H, external keyboard 16H/17H, system off 20H, …): `PC-1600-SubCPU-LU57813P.md` §7.2
 
 ### §3.10 Beep — detail in [`PC-1600-IO-Ports.md`](../IO-Ports/PC-1600-IO-Ports.md) §6.1
 
 Direct-call `BOUT` 01B4H (A = pitch, BC = duration, DE = repeats) / `SOUT` 01B7H;
-frequency = 1300000 / (166 + 22·A) Hz. Sound regardless of `BEEP ON/OFF`.
+frequency = 1300000 / (166 + 22·A) Hz. For `BEEP OFF` see there.
 
 ### §3.11 Tape recorder — detail in [`../Data-Formats/WAV-Cassette-Format-1500-1600.md`](../Data-Formats/WAV-Cassette-Format-1500-1600.md)
 

@@ -282,9 +282,10 @@ If direct Port 28H wiring is insufficient, write a machine-language driver that:
 3. Performs the actual data transfer while the correct bank is selected.
 
 4. Provides a RAM-Disk interface by placing proper module headers at the start of each bank:
-   - Offset +0: 43H (ID code)
-   - Offset +1: 16H (ID code)
-   - Offset +7: FFH ("M" = RAM-Disk module)
+   - Offset +0: 55H (ID code; 43H/16H marks a peripheral ROM, not a memory module)
+   - Offset +1: 80H; offset +2: checksum, so that bytes 00H–1FH add up to 0
+   - Offset +7: 81H (RAM disk, writable; 01H = write-protected)
+   - Offsets 08H–1AH: the geometry block (`PC-1600-Filesystem.md` §5.1)
 
 5. Hooks into the boot sequence so the OS detects the module.
 

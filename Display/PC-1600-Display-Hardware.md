@@ -171,7 +171,6 @@ physically lands on 7600H–764FH / 7700H–774FH.
 - ~~SMBLSET's per-symbol-set bit map~~ — resolved 2026-08-30 from the TRM's own SMBLSET
   page (§3.1 p28), see §6.3 above.
 - The character-*code* table (glyph assignments) — TRM §10.1. **Not needed by an emulator** (the ROM's own font tables, §8, do the rendering); useful for the program-writing agent.
-- Reconcile the `LINE`/`BOX` entry-address vs. the §3.1 example's `CALL &0124`.
 - ~~§3's offset 3 (data read)~~ — confirmed 2026-09-26 from ROM code: bank 6
   `81E8H` (busy-wait + discarded dummy read) and `8AA2H` (four reads) at C = 57H/5BH
   (§9.3).

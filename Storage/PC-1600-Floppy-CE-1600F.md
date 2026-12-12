@@ -97,7 +97,7 @@ it differs:
 | DREAD | 84H | read absolute sectors → `(HL)`. **B** = sector count (byte count transferred = count × `200H`); **D** = track number of the first track (`00`–`0FH`); **E** = number of the first sector (`00`–`07H`) |
 | DWRITE | 85H | write absolute sectors from `(HL)`; params as `DREAD` |
 | DVERIFY | 86H | compare sectors against `(HL)`; params as `DREAD` |
-| GETDRVST | 87H | read drive status → `A`: b7 = drive motor off, b6 = no WP (valid only while motor on and disk in drive), b3 = disk in drive, b2 = disk was changed (valid only if b0 set), b0 = a disk operation is in progress |
+| GETDRVST | 87H | read drive status → `A`: b7 = drive motor off, b6 = no WP (valid only while motor on and disk in drive), b3 = disk in drive, b2 = disk was changed (the Systemhandbuch says valid only if b0 is set; the ROM copies b6 of port 7AH/72H with no such condition [ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B5-CE1600P-OR-F.asm@49D9]), b0 = a disk operation is in progress |
 | HFREAD | 88H | read 100H bytes (half a sector) from track **D**, sector **E**, → `(HL)` |
 | HFVERIFY | 89H | compare 100H bytes against `(HL)`; params as `HFREAD` |
 

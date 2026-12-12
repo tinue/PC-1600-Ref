@@ -80,16 +80,16 @@ sub-CPU stays powered on the `VGG` rail while the machine is off
 
 | Name | Entry | Function | Params | Return | Clobbers |
 |---|---|---|---|---|---|
-| **KEYGET** | 0166H | read one char from the 64-byte keyboard buffer; **waits** if empty | — | CF=0: A = key code. CF=1: 10-minute idle timeout — auto-power-off fired (BREAK/ON restarts it); the keyboard-wait-abort bit **KEYWK2 (F07AH) b4** is set | AF |
+| **KEYGET** | 0166H | read one char from the 64-byte keyboard buffer; **waits** if empty | — | CF=0: A = key code. CF=1, A = 0: an interrupt set the abort bit **KEYWK2 (F07AH) b4**. In the ROM only the default `ALARM$` handler does that, so CF=1 means "alarm 2 fired while waiting" [ROM:PC-1600-ROM/disasm/new/PC1600-P0-B0.asm@0FC3]. It is **not** the 10-minute timeout, as the TRM says: that switches the machine off from the interrupt, and after ON KEYGET goes on waiting [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@424F] [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@9296] | AF |
 | **KEYGETR** | 0169H | like KEYGET but **does not wait** | — | CF=1 if the buffer is empty | AF |
 | **KBUFSET** | 016CH | clear the buffer, then load A bytes from (DE) into it (key-scan interrupt suppressed during) | DE = source, A = count (1–63; A=0 just clears). Source must be within one bank. | — | DE |
-| **BREAKCHK** | 016FH | read the BREAK-key status (clears the keyboard buffer if BREAK was pressed) | — | CF=1 pressed / CF=0 not | AF |
-| **CURUDCHK** | 0172H | read the ↑ / ↓ key status | — | CF=0 neither; CF=1 one or both — A: b7=1 ↓ pressed, b6=1 ↑ pressed | AF |
+| **BREAKCHK** | 016FH | read the BREAK-key status (clears the keyboard buffer if BREAK was pressed; the latch itself stays set until BREAKRESET) | — | CF=1 pressed / CF=0 not | AF |
+| **CURUDCHK** | 0172H | read the ↑ / ↓ key status | — | CF=0 neither; CF=1 one or both — A: b7=1 ↓ pressed, b6=1 ↑ pressed. With neither pressed, a repeat code 10H at the head of the buffer is dropped | AF |
 | **KEYDIRECT** | 0175H | read the code of the key held at call time (scan interrupt suppressed; buffer cleared) | — | A = key code (0 = none) | AF |
 | **KEYSTRB** | 0178H | read one strobe row's key state (pressed bits read as 0; scan interrupt suppressed) | A = strobe number 00H–08H | A = key-state byte | AF |
-| **KEYAUX** | 017BH | set the input device (keyboard or RS-232C) | | | |
-| **KEYSTATSET** | 017EH | set the key-repeat and key-click functions | | | |
-| **KEYSTATREAD** | 0181H | read the repeat / click / input-device settings | — | A = settings bitfield (b0 device 0=keyboard/1=RS-232C; b1 all-keys-repeat=1 / all-except-special=0; b2 repeat ON=1; b4 key-click ON=1; b3/b5–b7 uncertain). "Special keys" = CTRL, SHIFT, function keys, KBII, MODE, SML, ON, OFF | AF |
+| **KEYAUX** | 017BH | set the additional input device [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@941E] | A: b0 = keyboard on the analog jack (sub-CPU); else b1 = RS-232C; 0 = built-in keyboard only | CF=1: sub-CPU keyboard not available | AF |
+| **KEYSTATSET** | 017EH | set the key-repeat and key-click functions [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@9441] | A: b0 = key click on, b1 = repeat on, b2 = all keys repeat (→ KEYWK1 b1–b3) | — | — |
+| **KEYSTATREAD** | 0181H | read the repeat / click / input-device settings | — | A: b0–b2 as KEYSTATSET, b3 = analog-jack keyboard on, b4 = RS-232C keyboard on [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@9453]. (An earlier reading of the TRM scan had these bits in another order; the ROM decides.) "Special keys" = CTRL, SHIFT, function keys, KBII, MODE, SML, ON, OFF | AF |
 | **OFFCHK** | 0184H | read the OFF-key status | — | CF=1 pressed / CF=0 not | AF |
 | **KEYGETND** | 0187H | read the first buffer byte **without consuming it** | — | A = key code (buffer unchanged) | |
 | **BREAKRESET** | 018AH | clear the BREAK-key latch (also clears the keyboard buffer) | — | — | |
@@ -140,9 +140,9 @@ above), `KBII` = the second keyboard (international) shift.
 
 | Addr | Name | Contents |
 |---|---|---|
-| F079H | KEYWK1 | b0 suppress key-scan interrupt · b1 key-click on · b2 key-repeat on · b3 repeat range (0 = all except special keys, 1 = all keys) · b4 repeat delay (0 = long, 1 = short) · b5 same-code repeat (0 = a repeated identical code is accepted only once, 1 = identical codes repeat) · b6 repeat rate (0 = slow, 1 = fast) · b7 suppress key-code translation in KEYGET |
-| F07AH | KEYWK2 | b4 = keyboard-wait-abort (set by a KEYGET timeout) |
-| F07BH | KEYWK3 | b1 suppress auto-power-off · b2 disable the OFF key |
+| F079H | KEYWK1 | b0 suppress key-scan interrupt · b1 key-click on · b2 key-repeat on · b3 repeat range (0 = all except special keys, 1 = all keys) · b4 first repeat delay (0 = 50 ticks = 0.78 s, 1 = 40 ticks = 0.63 s [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@9121]; the TRM says 1 s / 0.8 s) · b5 same-code repeat (0 = a repeated identical code is accepted only once, 1 = identical codes repeat) · b6 repeat rate (0 = slow, 1 = fast) · b7 suppress key-code translation in KEYGET |
+| F07AH | KEYWK2 | b0 = debounce in progress · b2 = KEYGET is waiting · b3 = buffer locked against the key scan · b4 = abort the KEYGET wait (set by the default `ALARM$` handler) |
+| F07BH | KEYWK3 | b0 analog-jack keyboard on · b3 RS-232C keyboard on · b1 suppress auto-power-off · b2 disable the OFF key |
 | F07FH | — | keyboard-buffer **write** pointer (MSB = 1 when the buffer is full) |
 | F080H | — | keyboard-buffer **read** pointer (write == read ⇒ empty) |
 | F083H | — | last returned key code |
@@ -224,5 +224,3 @@ was swallowed.
 - Key-*code* table values (§10.2): matrix position → character/token, plus the SHIFT /
   SML / `[MODE]` / `[DEF]` glyph assignments. **Not needed for an emulator** (ROM code at
   `KYCDTB` does this mapping); useful for the program-writing agent.
-- Resolve the §3.2.2 vs. §3.2.6 translation-table pointer-byte-role discrepancy against
-  the ROM.

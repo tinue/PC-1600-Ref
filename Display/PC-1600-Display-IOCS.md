@@ -21,10 +21,13 @@ Call `CALL <entry>`. All addresses are in Bank 0. The character-mode routines op
 | **PRTANK** | 0100H | show one char at cursor, advance right | A = char code | CF=1 if it landed in the rightmost column (X=25) → cursor display turned off, cursor not advanced | AF, CRSRX, CRSRST |
 | **PRTASTR** | 00EBH | show a string from memory at cursor until a terminator byte is met (terminator not shown) | DE = start addr; A = terminator code | DE = addr of last-shown byte + 1; CF=1 if a char landed in the rightmost column | AF, DE, CRSRX, CRSRST |
 | **ERSSTR** | 013FH | show a run of blanks | (count) | — | — |
-| **RVSCHR** | 011BH | flip the currently-shown characters to reverse video | — | — | — |
+| **RVSCHR** | 011BH | flip A characters to reverse video | D = X, E = Y of the first one, A = count | CF=1 if D/E is out of range. X is checked against 39, not 25 [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@83B1] | — |
 | **SETANK** | 0109H | switch the display to character mode | — | — | — |
-| **CGMODE** | 0133H | switch the character-generator between PC-1500 and PC-1600 sets (also reachable via LCDWK1 b2) | — | — | — |
-| **CRSRSET** | 0115H | set cursor position (char mode) | D = X, E = Y | CF=1 if outside the displayable area | AF, CRSRX (F060H), CRSRY (F05FH) |
+| **CGMODE** | 0133H | switch the character-generator between PC-1500 and PC-1600 sets (also reachable via LCDWK1 b2); the screen is not redrawn | A b0: 0 = PC-1600, 1 = PC-1500 [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@897C] | — | AF |
+| **LWIDTH** | 010FH | meant to select 26 / 40 columns from A b0 (LCDWK1 b1); **always selects 26**, §6.6 | A | — | AF |
+| **CGSET80** | 0136H | user character table for codes 80H–FFH | DE = table, 0 = ROM table; the bank in A is **lost**, §6.6 | — | AF, DE if it was 0 |
+| **CGNORM80** | 020BH | ROM table for codes 80H–FFH again | — | — | A, HL |
+| **CRSRSET** | 0115H | set cursor position (char mode) | D = X, E = Y; FFH keeps the old value | CF=1 if outside the displayable area | AF, CRSRX (F060H), CRSRY (F05FH) |
 | **CRSRPOS** | 0118H | read cursor position (char mode) | — | D = X, E = Y | DE |
 | **CRSRSTAT** | 011EH | set cursor type | A = 00 off / 01 underline / 02 blinking block / 03 blinking blank | — | CRSRST (F067H) |
 
@@ -42,7 +45,7 @@ Call `CALL <entry>`. All addresses are in Bank 0. The character-mode routines op
 | Name | Entry | Function | Params |
 |---|---|---|---|
 | **SMBLSET** | 013CH | set a symbol set into the state given by A | B = symbol-set number 0–2; A = 8-bit mask, 1 = ON (bit map below) |
-| **SMBLREAD** | 0139H | read the status-line state | — |
+| **SMBLREAD** | 0139H | read a symbol set | B = symbol-set number 0–2 → A = bits |
 
 **SMBLSET's bit map**, from the TRM's own SMBLSET reference page
 (§3.1 p28; primary source, a photo of the manual page supplied by the project owner). `A`'s 8 bits,
@@ -76,16 +79,16 @@ The RAM shadows, read back by `8208H`, are **F64EH** (page 7), **F64FH** (page 6
 
 | Name | Entry | Function | Params / notes |
 |---|---|---|---|
-| **DOTSET** | 0127H | plot one dot | dot at (X,Y); raster-op from **DOTSOP** (F096H): 00 = set, 01 = OR / clear, 02 = XOR / invert |
-| **DOTREAD** | 012AH | read one dot's state | — |
+| **DOTSET** | 0127H | plot one dot | dot at (X,Y); raster-op in **A**: 00 = set, 01 = clear, 02 = invert. The routine stores A in DOTSOP (F096H), so setting DOTSOP beforehand, as the TRM describes, has no effect [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8D4E]. X 0–239 is accepted; 156–239 is LCD RAM that is not visible [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8EBB] |
+| **DOTREAD** | 012AH | read one dot's state | dot at (X1POS, Y1POS) → A = 1 set / 0 clear or off-screen |
 | **LINE** | 0121H | draw a line between (X1,Y1) and (X2,Y2) with pattern LINPTN | params in the F08EH block (§6.5); on return X1POS←X2POS, Y1POS←Y2POS (endpoint becomes the next start) and LINPTN is rotated one dot right for a continuation; clobbers AF, BC, DE, HL, X1POS, Y1POS, LINPTN |
-| **BOX** | 0124H | draw a rectangle with (X1,Y1)/(X2,Y2) as opposite corners | same F08EH param block · *(the TRM §3.1 worked example draws a line but ends `CALL &0124`; treat the `0121`/`0124` split as LINE/BOX per the routine table and verify against ROM)* |
+| **BOX** | 0124H | draw a **filled** rectangle with (X1,Y1)/(X2,Y2) as opposite corners [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8DA4] | same F08EH param block. This is why the worked example below, a `LINE …,BF`, ends with `CALL &0124` |
 | **GCRSRSET** | 014BH | set the graphics-cursor position | DE = X, BC = Y (2's-complement, −32768…32767) · clobbers GCRSRX, GCRSRY |
-| **GCRSRPOS** | 0148H | read the graphics-cursor position | — |
+| **GCRSRPOS** | 0148H | read the graphics-cursor position | → DE = X, BC = Y |
 | **PRTGCHR** | 014EH | show one char at the graphics-cursor position | 6×8 raster; DOTSOP framing (00 = draw new & clear old 6×8, 01 = OR with old) |
 | **PRTGSTR** | 00EEH | show a string from memory at the graphics-cursor position | DE = start; A = terminator |
-| **PRTGPTN** | 0154H | show a 1×8-dot pattern at the graphics-cursor position | DOTSOP framing (00 = new & clear old 1×8, 01 = OR) |
-| **GPTNREAD** | 015AH | read a 1×8-dot pattern at the graphics-cursor position | — |
+| **PRTGPTN** | 0154H | show a 1×8-dot pattern at the graphics-cursor position, cursor X + 1 | A = pattern, b0 = top dot; DOTSOP framing (00 = new & clear old 1×8, 01 = OR, 02 = XOR) |
+| **GPTNREAD** | 015AH | read a 1×8-dot pattern at the graphics-cursor position | → A, b0 = top dot; off-screen dots read 0; the cursor does not move |
 
 **Worked example (TRM §3.1):** `LINE(-5,-3)-(100,50),,&ADA9,BF` in BASIC ≡
 
@@ -100,10 +103,21 @@ CALL &0124
 | Name | Entry | Function |
 |---|---|---|
 | **CLS** | 0112H | clear the whole display (no params, no return) |
-| **BSPCTR** | 00E5H | enable / disable the LCD |
-| **SAVELCD** | 015DH | save one line's 156×8-dot bitmap to RAM |
-| **LOADLCD** | 0160H | load one line's 156×8-dot bitmap from RAM |
+| **BSPCTR** | 00E5H | LCD on (A b0 = 1) / off (0) |
+| **SAVELCD** | 015DH | save one line's 156×8-dot bitmap to RAM: A = line 0–3, DE = 156-byte buffer |
+| **LOADLCD** | 0160H | load one line's 156×8-dot bitmap from RAM: A = line, DE = buffer |
 | **CPY1500LCD** | 0157H | copy the 4th display line (156-byte bitmap) into the PC-1500-mode LCD RAM at 7600H–764FH or 7700H–774FH — the compatibility bridge for `PC-1600-LH5803-Memory-View.md` §5 |
+
+### 6.6 Two routines that lose their parameter
+
+Both are in the NEW and the OLD ROM. Found in the code, not yet run as a test.
+
+- **LWIDTH** calls the cursor-home routine, which ends with `XOR A` / store / `RET`, before it looks at A. A is then
+  always 0, so LCDWK1 b1 is always cleared and 40 columns cannot be selected with it.
+  [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8344] [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8321]
+- **CGSET80** tests DE for 0 with `LD A,D` / `OR E`, which destroys the bank number in A. F066H (UPAGGB) gets D OR E;
+  with DE = 0 it gets 0 instead of bank 6. Write F066H after the call, and use CGNORM80 to go back to the ROM table.
+  [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@898A]
 
 ## 7. LCD work area (TRM §3.1.2)
 
@@ -112,7 +126,7 @@ SC-7852-view addresses; 2-byte fields are little-endian (L then H) unless noted.
 | Name | Addr | Bytes | Meaning |
 |---|---|---|---|
 | LCDWK1 | F05DH | 1 | b0: LCD mode (0); **b2**: character set (0 = PC-1600, 1 = PC-1500); **b3**: codes 00H–1FH (0 → shown as blanks, 1FH as the "insert" symbol; 1 → shown from the user CG table at CTRCGA/CTRCGB); **b4**: cursor-blink frequency (0 = normal, 1 = double) |
-| LCDWK2 | F05EH | 1 | b0: cursor-blink work; b1: LCD interrupt-request mask |
+| LCDWK2 | F05EH | 1 | b0: blink phase, 1 = cursor drawn; b1: LCD in use, the interrupt keeps off it |
 | CRSRX | F060H | 1 | cursor X (0–25) |
 | CRSRY | F05FH | 1 | cursor Y (0–3) |
 | CRSRT | F067H | 1 | cursor type (00 off / 01 underline / 02 blink block / 03 blink blank) |

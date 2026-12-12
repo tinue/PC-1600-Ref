@@ -17,14 +17,14 @@ The critical design principle: **Bank 0 (0000-3FFF) is NEVER switched out.** It 
 
 | Address | Name | Description |
 |---------|------|-------------|
-| 0190H | **BANKSET** | Set bank. A=bank number, B=page number. |
+| 0190H | **BANKSET** | Set bank. A=bank number, B=page number. No check and no error return. |
 | 0193H | **BANKREAD** | Read current bank of page in B. Returns in A. |
-| 018DH | **MEMORYCHK** | Test if memory exists at bank. D=bank, E=high byte of address (40-B8). Returns: Carry+A=00 = no memory; NC+A=01 = RAM; NC+A=03 = ROM. |
-| 019CH | **BANKJUMP** | Jump to different bank. A=bank, HL=address. WARNING: return address destroyed. |
-| 019FH | **BANKCALL** | Call routine in different bank. A=bank, HL=address. Current bank saved and restored on return. |
+| 018DH | **MEMORYCHK** | Test if memory exists at bank. D=bank, E=high byte of address (40-B8). Returns: Carry+A=00 = no memory; NC+A=01 = RAM; NC+A=03 = ROM. ROM counts only if its first byte is 55H (module header), so the internal ROMs report "no memory". An odd bank that only mirrors the even one also reports "no memory". [ROM:PC-1600-ROM/disasm/new/PC1600-P0-B0.asm@091F] |
+| 019CH | **BANKJUMP** | Jump to different bank. **A'**=bank, **HL'**=address (load A and HL, then `EX AF,AF'` / `EXX`); the main registers reach the target unchanged. The old banks are not restored: a `RET` in the target returns to the caller's caller with the new bank selected. [ROM:PC-1600-ROM/disasm/new/PC1600-P0-B0.asm@088A] |
+| 019FH | **BANKCALL** | Call routine in different bank. **A'**=bank, **HL'**=address, as BANKJUMP. Ports 31H and 3DH saved and restored on return. [ROM:PC-1600-ROM/disasm/new/PC1600-P0-B0.asm@08BC] |
 | 0196H | **SLOT1MAP** | Remap Slot 1 addressing. A=00: Normal. A=01: Slot 1b also at 4000-7FFF of Bank 1. |
 | 0199H | **SLOT2MAP** | Remap Slot 2 addressing. A=00: Normal. A=01: Slot 2a also at 0000-3FFF of Bank 1. A=02: Slot 2a at 4000-7FFF and Slot 2b at 0000-3FFF, both Bank 1. |
-| 00E8H | **SLOTST** | Test slot header at high byte in D. Returns: A=00 error; F0="P" (program); F2="S" (system); FF="M" (RAM-Disk). |
+| 00E8H | **SLOTST** | Classify the block at address **IX** (8000H–BFFFH) in bank **A**. Returns A: 00 = nothing, or ROM without a valid header; F0H + low nibble of the header's type byte (F0 = program module, F1 = RAM disk, F2 = system); FF = plain RAM without a valid header. Page 2 stays switched to the bank. [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@6914] (The Systemhandbuch gives D as the address byte and FF as "M".) |
 
 ### RST Shortcuts (single-byte opcodes, fastest cross-bank calls)
 
@@ -52,19 +52,16 @@ At reset, the system scans for modules. Bitmaps at F0AEH and F0AFH encode which 
 - **F0AFH:** Modules with start address 6000 (bit-encoded)
 - Bit mapping: b6=Bank 1, b5=Bank 2, ... b0=Bank 7
 
-Each module begins with an **8-byte header** at 8000H, A000H, or B000H:
+There are two different headers. A **peripheral ROM** (page 1, 4000H or 6000H) starts with 43H 16H and the jump table
+below. A **memory module** (page 2, 8000H, A000H or B000H) has an 8-byte header that starts with **55H**:
 
 | Offset | Field |
 |--------|-------|
-| +0 | ID Code: 43H |
-| +1 | ID Code: 16H |
-| +2 | Reset jump / checksum |
-| +3 | Start address / boot indicator |
-| +4 | Module length / boot address |
-| +5 | BASIC address |
-| +6 | End address |
-| +7 | Type byte: 80H/FFH = "M" (RAM-Disk), F0H = "P" (Program), F2H = "S" (System), 01H = Write-protected |
-| +8 | RESERVE area (RAM-Disk formatting info) |
+| +0 | ID code: 55H |
+| +1 … +6 | depend on the type. RAM disk: 80H, checksum, boot flag, boot address (`PC-1600-Filesystem.md` §5.1). Program module: start, length and BASIC addresses (`PC-1600-BASIC-Program-Placement.md`) |
+| +7 | type byte: high nibble 0 or 8 (or FFH = blank, counts as type 0), low nibble 0 = program, 1 = RAM disk, 2 = system. RAM disk: 81H writable, 01H write-protected |
+
+[ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@692A] [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4C4E]
 
 ### Module Jump Table (at address 4000H for Page 1 modules)
 

@@ -21,6 +21,6 @@ The ROM and what it does: IOCS routines, jump tables, system variables and point
 | [PC-1600-ROM-Defects.md](PC-1600-ROM-Defects.md) | 1600 | emulator-verified | 3 | Defects in the PC-1600 ROM that a BASIC user can run into, each found in the disassembly and confirmed in Calc-U. |
 | [PC-1600-ROM-Disassembly.md](PC-1600-ROM-Disassembly.md) | 1600 | cited | 3 | Pointer to the real-hardware ROM dumps and their annotated disassemblies (PC-1600-ROM). |
 | [PC-1600-ROM-Jump-Table.md](PC-1600-ROM-Jump-Table.md) | 1600 | cited | 14 | Fixed ROM jump table 0000H-0312H. |
-| [PC-1600-Transparent-Banking.md](PC-1600-Transparent-Banking.md) | 1600 | cited | 6 | Firmware view of banking: system calls, RST shortcuts, ROM module headers, slot management, boot sequence. |
-| [PC-1600-Work-Area-Map.md](PC-1600-Work-Area-Map.md) | 1600 | cited | 36 | F000H-FFFFH BASIC/IOCS work area: structure, PTR1-PTRG, every named variable by subsystem. |
+| [PC-1600-Transparent-Banking.md](PC-1600-Transparent-Banking.md) | 1600 | cited | 7 | Firmware view of banking: system calls, RST shortcuts, ROM module headers, slot management, boot sequence. |
+| [PC-1600-Work-Area-Map.md](PC-1600-Work-Area-Map.md) | 1600 | cited | 37 | F000H-FFFFH BASIC/IOCS work area: structure, PTR1-PTRG, every named variable by subsystem. |
 <!-- files:end -->

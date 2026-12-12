@@ -167,12 +167,14 @@ When no CE-1F01A is attached, EXROM3's work area is available for ML programs:
 
 | | |
 |---|---|
-| reserve | `A = <size to reserve>`, then `CALL &02DD,A` |
+| reserve | `A = <size to reserve>` (a BASIC variable), then `CALL &02DD,A` |
 | release | `A = 0`, then `CALL &02DD,A` |
+| from machine code | **`DE` = size**, `CALL 02DDH` |
 
 (This is the BASIC-callable form of the working-memory allocator `CALL 02DFH` /
-parameters `DE`=size, `C`=Creg in `PC-1600-Transparent-Banking.md` Part 6 — the entry
-here is 02DDH, taking the size in `A`.)
+parameters `DE`=size, `C`=Creg in `PC-1600-Transparent-Banking.md` Part 6. 02DDH is `LD C,3` in front of 02DFH
+[ROM:PC-1600-ROM/disasm/new/PC1600-P0-B0.asm@02DD]. The `A` in the TRM's example is the BASIC variable, not the
+register: `CALL addr,var` passes a numeric variable in `DE` [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@61C7].)
 
 ### 2.5 Variable area (§6.2(5))
 
@@ -205,9 +207,9 @@ as on the PC-1500.
 |---|---|---|
 | F05CH | DSPLPTR | LCD display start line |
 | F05DH | LCDWK1 | LCD work 1 — b0: LCD mode (set to 0); b2: char-generator mode (0=PC-1600, 1=PC-1500); b3: control-char display (0=no, 1=yes); b4: cursor-blink speed (0=slow, 1=fast) |
-| F05EH | LCDWK2 | LCD work 2 — b0: cursor-blink work; b1: LCD interrupt-request mask *(Systemhandbuch Appendix 7 disagrees: b0 = cursor currently visible, b1 = LCD access flag — not resolved, see §3.13)* |
-| F05FH | CRSRY | cursor X coordinate *(sic — the manual labels it "X-Koordinate")* — but Appendix 7 independently labels F05FH "cursor position **y**" and F060H "cursor position **x**", i.e. the plain, unswapped reading; the two sources disagree on which byte holds which axis, not resolved |
-| F060H | CRSRX | cursor Y coordinate *(sic)* |
+| F05EH | LCDWK2 | LCD work 2 — b0: cursor currently drawn (blink phase); b1: LCD in use, so the interrupt leaves it alone [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@90B9] |
+| F05FH | CRSRY | cursor **Y** (row). The TRM's "X-Koordinate" is a misprint [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8553] |
+| F060H | CRSRX | cursor **X** (column) |
 | F061/F062H | CTRCGA | start address (L/H) of the CG table for control characters |
 | F063H | CTRCGB | bank number of the CG table for control characters |
 | F064/F065H | UPACGA | start address (L/H) of the CG table for char codes 80H–FFH |
@@ -219,7 +221,7 @@ as on the PC-1500.
 
 | Addr | Name | Contents |
 |---|---|---|
-| F079H | KEYWK1 | key work 1 — b1: click tone (0=off,1=on); b2: repeat (0=off,1=on); b3: which keys repeat (0=non-special, 1=all); b4: repeat delay (0=1 s, 1=0.8 s); b7: key-code conversion (0=on, 1=off) *(Appendix 7 agrees on b1–b3 but reads b4 as "first repeat" and b7 as "SHIFT/SML off" instead — not resolved, see §3.14)* |
+| F079H | KEYWK1 | key work 1 — b1: click tone (0=off,1=on); b2: repeat (0=off,1=on); b3: which keys repeat (0=non-special, 1=all); b4: first repeat delay (0 = 50 ticks, 1 = 40 ticks of 1/64 s); b7: 1 = no key-code conversion, so SHIFT, KBII and SML have no effect. Appendix 7's wording in §3.14 means the same bits [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@48CB] |
 | F07AH | KEYWK2 | key work 2 — full bit breakdown in §3.14 |
 | F07BH | KEYWK3 | key work 3 — full bit breakdown in §3.14 |
 
@@ -336,8 +338,12 @@ F900H + 8·(letter−A).
 
 ### 3.7 Plotter position/clipping counters (F9Ex — overloaded)
 
-The F9E0H–F9EDH bytes carry different meanings depending on printer mode; the §6.3 table
-lists two overlapping sets:
+The §6.3 table lists two overlapping sets. **The CE-1600P ROM uses only the second name of each pair**, in text and
+graphics mode alike, and this matches Appendix 7's list in §3.13: F9E0H pen X, F9E2H / F9E4H X / Y overrun, F9E6H /
+F9E8H paper limits, F9EAH / F9ECH graphics X / Y, F9EEH pen status, F9EFH status
+[ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B4-CE1600P.asm@50B1]
+[ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B4-CE1600P.asm@513F]. The hold counters are at F9F0H, the X and Y motor
+phases at F9F1H. What the first names refer to is not known.
 
 | Addr | Names | Contents |
 |---|---|---|
@@ -408,7 +414,7 @@ BASIC-level view) and `PC-1600-Serial-Hardware.md` (the UART/line hardware).
 | F14EH | b6: `Setdev` COM2, b2: PO, b0: KI |
 | F14FH | b5: RTS on, b3: `SNDBRK`, b1: DTR on |
 | F150H | receive-error flags — b7: BRK, b2: buffer full, b1: timeout |
-| F151H | b3: word length 7 + SHIFT-IN, b0: XOFF received |
+| F151H | send state — **b3: XOFF received** (output held) [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@6438], **b0: send SHIFT-IN first** (7 bits with S), b1: send kanji-out first [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@A495], b4: SHIFT-OUT sent, b6: kanji lead byte held, b7 / b2: one / two bytes put back for reading. Appendix 7 has b0 and b3 swapped |
 | F152H | b7: XON sent, b6: SHIFT-OUT received, b3: XOFF sent |
 | F156H | timeout counter, counts up in 0.5-second steps |
 | F158H–F17FH | default receive buffer |
@@ -428,7 +434,7 @@ merged):
 | F186H | `Lcursor`/tab |
 | F187H | `Pconsole` EOL code — b7: LF, b6: no CR |
 | F188H | paper position, 0.1 mm units, Y direction |
-| F18AH–F18CH | jump vector for system routines |
+| F18AH–F18CH | jump vector: the IOCS dispatcher builds a `JP` here for every call [ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B4-CE1600P.asm@5098]; line drawing then reuses F18AH–F18EH |
 | F18BH | `LLINE` X difference |
 | F18DH | `LLINE` Y difference |
 | F18FH | max. X position |
@@ -478,8 +484,9 @@ A layout; Appendix 7 gives its content:
 
 **Appendix 7's alternate reading of the plotter-2 region (F9E0H–F9F9H)**, presented as a
 third, internally-consistent set alongside the two overloaded readings already in §3.7 —
-not merged with them (address offsets between the two sources may differ by a byte or
-two; this needs checking against the CE-1600P IOCS before relying on any single reading):
+not merged with them. Checked against the CE-1600P ROM: this is the set the ROM uses (§3.7). F9EFH b5 is the
+battery flag [ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B4-CE1600P.asm@5777], F9EEH b5 is set for the duration of
+each printer IOCS call [ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B4-CE1600P.asm@5081]:
 
 | Addr | Contents |
 |---|---|
@@ -506,8 +513,7 @@ two; this needs checking against the CE-1600P IOCS before relying on any single 
 ## 3.14 Keyboard work, full detail (F079H–F08CH, F0DFH–F126H)
 
 Supersedes the brief `KEYWK1`/`KEYWK2`/`KEYWK3` stubs in §3.3 with Appendix 7's full
-breakdown. **Conflicts with §3.3 on F079H bits 4 and 7** (flagged there, not resolved
-here either — kept as two independent readings):
+breakdown. (Its wording for F079H bits 4 and 7 differs from §3.3 but means the same, see there.)
 
 | Addr | Contents |
 |---|---|
@@ -591,7 +597,7 @@ F000H–FFFFH addresses; Filesystem.md cross-references this section.
 | FC10H | byte count of the old sector |
 | FC12H | count of the new sectors |
 | FC14H | byte count of the new sector |
-| FC16H | device name — `01`=X, `02`=Y, `00`=S1, `01`=S2, `04`=COM, `05`=COM1, `06`=COM2 (also the `SEARCH BOOT` result slot, `PC-1600-Filesystem.md` §6) |
+| FC16H | device code — `01`=X, `02`=Y (floppy ROM); `01`=S1, `02`=S2 [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4F58], `04`=COM, `05`=COM1, `06`=COM2 (also the `SEARCH BOOT` result slot, `PC-1600-Filesystem.md` §6) |
 | FC17H–FC21H | filename + extension |
 | FC22H | cluster counter while searching |
 | FC23H | first free cluster |
@@ -618,6 +624,8 @@ F000H–FFFFH addresses; Filesystem.md cross-references this section.
 | FC57H | FAT write counter |
 | FC58H | device name for the file search |
 | FC5AH | current dir-block during the file search |
+| FC77H–FC88H | S2, Media ID F9H and above: copy of the boot sector's geometry block (`PC-1600-Filesystem.md` §5.2) |
+| FC89H | its sectors-per-track byte, **not** filled by the copy |
 | FC9AH–FCA4H | new name |
 | FCA5H–FCAFH | old name |
 
@@ -649,19 +657,11 @@ The counterpart to §3.12 for the second "Interpreter work II" block in §1's la
 - ~~Exact byte boundaries of the Block A sub-regions (§1)~~ — **resolved** from the
   English TRM §6.1 figure (PDF p.204); see the sub-block table in §1. What F000H–F05BH
   contains beyond `PTR1`–`PTRG` and the slot descriptors is still not itemised by §6.1.
-- The F9E0H–F9EFH overload (§3.7) — which alias is live in which printer mode.
 - CG-table pointers (CTRCGA/CTRCGB, UPACGA/UPACGB) tie into the "changing the display
   character font" feature (TRM §5.2) — cross-reference when §5 is processed.
-- Whether the `CRSRY = X` / `CRSRX = Y` labelling in §3.2 is a manual typo or a genuine
-  axis-naming quirk — check against the LCD IOCS routines (§3.1). Appendix 7 (§3.13
-  note under §3.2) gives yet another reading, still unresolved.
 - Real-hardware conflicts between the English-TRM-sourced §3 table and the
-  Systemhandbuch-Appendix-7 material in §3.9–§3.19a: `F05EH` (LCD access/cursor-visible
-  bits), `F05FH`/`F060H` (X/Y axis swap), `F079H` bits 4/7 (keyboard status), and the
-  whole F180H–F195H / F9E0H–F9F9H plotter ranges (three different, only-partially-
-  reconcilable readings across the two sources plus the aliasing already noted in §3.7).
-  None of these are resolved — treat both readings as provisional until checked against
-  real hardware or a ROM disassembly.
+  Systemhandbuch-Appendix-7 material in §3.9–§3.19a: only the F180H–F195H plotter range is left (§3.4 against §3.11);
+  check it against the CE-1600P disassembly. `F05EH`, `F05FH`/`F060H`, `F079H` and F9E0H–F9F9H are settled from the ROM.
 - ~~Appendix 7's own note that "on some ROM versions, 4 more jumps follow" past the fixed
   jump table (see `PC-1600-ROM-Jump-Table.md`) — not itemised by the source, not yet
   investigated.~~ **Resolved:** itemised from the ROM dump in

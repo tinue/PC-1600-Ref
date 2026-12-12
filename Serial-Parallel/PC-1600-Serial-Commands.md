@@ -222,7 +222,7 @@ that take `D` are "RS-232C only" where noted.
 | **CWCOM** | 01H | set the communication parameters | HL = param-block address, D = channel | — |
 | **CRCOM** | 02H | get the comm-param-block address | D = channel | DE = address |
 | **CSNDA** | 03H | send one byte on the channel | A = byte | on error: A = error byte (b0 = timeout, b1 = BREAK pressed), error bit set |
-| **CRCVA** | 04H | receive one byte; **waits** if the buffer is empty | — | A = byte; CF = 1 on error |
+| **CRCVA** | 04H | receive one byte; **waits** if the buffer is empty | — | A = byte; ZF = 1 if it is 1AH (end of file); CF = 1 on error. Works on the current channel (CWDEV), D is not read [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@9FEC] |
 | **CRCV1** | 07H | receive one byte; **no wait** | — | A = byte; ZF = 1 if buffer empty; CF = 1 on error |
 | **CSETHS** | 0EH | drive RS and ER high (auto-handshake mode) | — | — |
 | **CRESHS** | 0FH | drive RS and ER low (auto-handshake mode) | — | — |
@@ -232,10 +232,33 @@ that take `D` are "RS-232C only" where noted.
 | **CRDEV** | 13H | read the current channel and its device parameters | — | A: b0 KI, b2 PO, b6 (0 = COM1 / 1 = COM2), b7 (0 = CLOSE / 1 = OPEN) |
 | **CESND** | 14H | allow sending only while the named incoming signals are high | D = channel (RS-232C only), E: b2 = CS, b3 = CD, b4 = DR (**set a bit to 0 to require that signal**), B = timeout 0–255 in units of 0.5 s (0 = wait forever) | — |
 | **CERCV** | 15H | allow receiving only while the named incoming signals are high | as CESND | — |
-| **CSBRK** | 16H | send a requested number of break characters | (count) | — |
+| **CSBRK** | 16H | send a requested number of break characters | B = count (0 = 256) | — |
 | **CSRCVB** | 17H | reserve a receive buffer in memory | HL = size: `0000H` → default 40 bytes, else `0050H`–`3FFFH` | A = 00H ok / non-zero = error. Also clears the send + receive buffers and the error flags. |
 | **CCLRSB** | 1BH | initialise the send work area | — | — |
 | **CCLRRB** | 1CH | clear the receive buffer and error flags | — | — |
+
+### Functions the TRM does not list (from the ROM)
+
+From the dispatcher's table [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@9DFF]. Names are descriptive, Sharp gives none here.
+D = channel where it says so, else the current channel.
+
+| # | Function | Params | Return |
+|---|---|---|---|
+| 00H | reset the work area | A = 0: everything (F12FH–F152H); b0 = 1: only the receive buffer part; b1 = 1 (b0 = 0): only program the UART again | CF = 1 always |
+| 05H | read and clear the error flags (F150H) | — | A: b1 timeout, b2 buffer full, b3–b6 line errors, b7 BREAK |
+| 06H / 1FH | set / read the line width | 06H: A = width, D = channel | 1FH: A |
+| 08H | is a byte waiting? | — | A = 1 yes (the byte stays to be read), 0 no |
+| 09H | bytes waiting in the receive buffer | — | DE |
+| 0AH | free space in the receive buffer | — | DE |
+| 0BH / 1DH | set / read the end-of-line code | 0BH: A = 0 CR, 1 LF, 2 CR+LF, D = channel | 1DH: A |
+| 0CH / 1EH | set / read the zone width | 0CH: A = width, D = channel | 1EH: A |
+| 0DH | send the end-of-line code | — | CF = 1 on error |
+| 18H | set the kanji-in / kanji-out sequences | HL → 3 + 3 bytes | — |
+| 19H | does nothing | — | — |
+| 1AH | put a byte back, it is read next | A = byte | — |
+| 20H / 21H | convert JIS → Shift-JIS / Shift-JIS → JIS | DE = code | DE; CF = 1 if not valid |
+| 22H | hold the sender (XOFF, and RS off on COM1) | — | — |
+| 23H | wait A × the channel's delay time | A | — |
 
 ### CWCOM parameter block
 

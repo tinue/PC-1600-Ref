@@ -11,6 +11,6 @@ RS-232C, the SIO connector and the Centronics port of the PC-1600, and the BASIC
 |---|---|---|---|---|
 | [PC-1500-CE-158-Interface.md](PC-1500-CE-158-Interface.md) | 1500+1600 | draft | 2 | CE-158 RS-232C/Centronics interface hardware: ROM banks, LH5811 and CDP1854A UART addresses, port bit meanings, behaviour on the PC-1600. |
 | [PC-1600-CPC-TC8576.md](PC-1600-CPC-TC8576.md) | 1600 | cited | 29 | TC8576F/AF CPC (UART + Centronics) at 20-23H: pinout, registers, baud rate, how the ROM drives it. |
-| [PC-1600-Serial-Commands.md](PC-1600-Serial-Commands.md) | 1600 | cited | 12 | BASIC serial commands: INIT, SETCOM, OUTSTAT, INSTAT, SNDSTAT, RCVSTAT, SETDEV, PCONSOLE. |
+| [PC-1600-Serial-Commands.md](PC-1600-Serial-Commands.md) | 1600 | cited | 14 | BASIC serial commands: INIT, SETCOM, OUTSTAT, INSTAT, SNDSTAT, RCVSTAT, SETDEV, PCONSOLE. |
 | [PC-1600-Serial-Hardware.md](PC-1600-Serial-Hardware.md) | 1600 | cited | 12 | RS-232C/SIO board sharing one TC8576F, level shifter, supply, FTDI how-to. |
 <!-- files:end -->

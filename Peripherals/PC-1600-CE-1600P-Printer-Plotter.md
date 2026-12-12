@@ -58,7 +58,7 @@ The CE-1600P is an A4 4-colour pen plotter-printer with a built-in cassette inte
 
 | Name | Address | Function | Params | Return |
 |---|---|---|---|---|
-| **PCHEK** | Bank 4, `4020H` | is the printer ready? | — | A: b3 = not initialised, b6 = pen-change status, b7 = printer battery low (b4, b5 always 0). Clobbers all registers. |
+| **PCHEK** | Bank 4, `4020H` | is the printer ready? | — | A: b0 = printer battery low, b1 = pen-change position, b2 = inside a printer IOCS call, b4 = not initialised; CF=0. Changes AF, B, C only [ROM:PC-1600-ROM/disasm/ce1600p/new/PC1600-P1-B4-CE1600P.asm@6FAE]. The TRM gives other bits (b3 not initialised, b6 pen change, b7 battery) |
 | **POUT** | Bank 4, `4023H` | send one character code | E = char code | CF=0 ok; CF=1 = error or BREAK; A = 00H (BREAK pressed) or an error code (same codes as BASIC). Clobbers all registers. |
 | **PKOUT** | Bank 4, `4026H` | send one character code (kana variant) | E = char code | as POUT |
 

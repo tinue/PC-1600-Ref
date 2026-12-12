@@ -178,7 +178,7 @@ Offsets within the (512-byte) boot sector:
 | 00H | `55H` — file-module header ID code |
 | 01H | `80H` |
 | 02H | checksum — set so the 8-bit sum of boot-sector bytes `00H..1FH` is `00H` (ROM-verified across F1/F3/F7 disks) |
-| 03H | boot flag — `C3H` or `1BH` ⇒ the program is booted |
+| 03H | boot flag — `C3H` (`JP`) or `18H` (`JR`) ⇒ the program is booted [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@5102]. The manual's `1BH` is wrong |
 | 04H..05H | jump address (low, high) |
 | 06H | `00H` |
 | 08H | **Medium ID** (see §5.2) |
@@ -218,7 +218,7 @@ first-FAT-sector, `FATCNT`, `MAXDIR`, first-data-sector, `MAXCLS`, `FATSIZ`,
 first-dir-sector, sectors/track). The setup routine at `4F5F` indexes it by
 `MediaID & 0x0F`. **The table in this ROM image ends at F9H (320 KB)** — bytes
 past that row are code, so `FAH`–`FFH` from the Media-ID list above are the
-TRM's documented ID *range*, not shipping-ROM geometry. `INIT` never formats
+TRM's table only (below), not shipping-ROM geometry. `INIT` never formats
 above **F8H (256 KB)** anyway.
 
 Rows transcribed directly from the ROM (all: sector size `0200H`, `0BH`=`0FH`,
@@ -241,16 +241,28 @@ Rows transcribed directly from the ROM (all: sector size `0200H`, `0BH`=`0FH`,
 `0002H` for the `FATCNT`=2 rows: with two FAT copies the FAT occupies
 sectors 1–2 and the directory starts at 3.)
 
-From the TRM scan (not in this ROM's table — spec only): the 1024 KB
-row would be `FFH | 07H | 04H | 2 | FEH | 0018H | 00FEH | 0003H`.
+The TRM's printed table goes on to 1024 KB (ROM modules in slot 2, not in this ROM's table)
+[S:TRM-1600 p.64 (PDF)]:
 
-**Possible discrepancy, 128 KB (F4H) row.** The Systemhandbuch's own printed geometry
+| KB | Media ID | (sec/clus)−1 | CLSSFT | FATCNT | MAXDIR | first data sector | MAXCLS | first dir sector |
+|---|---|---|---|---|---|---|---|---|
+| 384 | FAH | 03H | 03H | 2 | D0H | 0010H | 00BDH | 0003H |
+| 512 | FBH | 03H | 03H | 2 | FEH | 0014H | 00FCH | 0003H |
+| 640 | FCH | 07H | 04H | 2 | D0H | 0010H | 009FH | 0003H |
+| 768 | FDH | 07H | 04H | 2 | D0H | 0010H | 00BFH | 0003H |
+| 896 | FEH | 07H | 04H | 2 | FEH | 0018H | 00DEH | 0003H |
+| 1024 | FFH | 07H | 04H | 2 | FEH | 0018H | 00FEH | 0003H |
+
+`CLSSFT` = log2(sectors per cluster) + 1.
+
+**128 KB (F4H) row: 000BH.** The Systemhandbuch's own printed geometry
 table (ch. 14, covering 16/32/64/128 KB) agrees with the ROM-derived table above for
 every field of every row it lists — **except** first-data-sector for F4H, which it gives
-as `0008H` against the ROM's `000BH`. Not resolved here (the floppy drive itself only
-ever uses the F2H/64KB row per §2.1, so this only matters for larger RAM-disk modules);
-flagged for a future cross-check against real 128 KB RAM-disk hardware or another ROM
-dump.
+as `0008H` against the ROM's `000BH`. **The ROM is right:** the TRM's table also prints `000BH`, and the
+directory needs it (3 + 128 entries ÷ 16 per sector = 11).
+
+**96 KB (F3H) row: 0009H.** The TRM prints `0007H`. The ROM has `0009H`, and 3 + 96 ÷ 16 = 9, so the
+TRM figure is a misprint. [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@5059]
 
 **Media ID table pointer.** Distinct from the `5006H`-based per-row table above, the
 Systemhandbuch also describes a **pointer** to the media-ID/geometry data, factory-set to
@@ -261,9 +273,23 @@ yet reconciled with the `5006H` addressing.
 #### The table is INIT-only
 
 Mount and `DSKF` do **not** re-consult this table for a formatted medium.
-For any Media ID ≥ F2H the setup routine (`4F93`→`4F9A`) copies the boot
-sector's own `08H..1AH` bytes into a RAM work area (`FC77H`) and the driver
-runs from that copy. So a **hand-written boot sector with a Media ID this
+The drive decides which geometry the setup routine (`4F16H`) uses:
+
+| Drive | Media ID | Geometry |
+|---|---|---|
+| S1 | F0H, F1H | ROM table |
+| S1 | F2H and above | error 12H (bad medium) |
+| S2 | F0H–F8H | ROM table |
+| S2 | F9H–FFH | the boot sector's own block, copied to `FC77H` |
+
+[ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4F5B]
+
+The copy is 12H bytes, so `08H..19H`: the last byte, sectors per track, is **not** copied to `FC89H`
+[ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4FA1]. LOGREAD and LOGWRITE divide by that byte
+[ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4E07], so on these media they only work after
+`FC89H` has been set to `08H`.
+
+So a **hand-written boot sector with a Media ID this
 ROM's table doesn't contain still mounts** — the basis of the third-party
 superRAM 512 KB patch (§5.5).
 
@@ -392,23 +418,36 @@ low-level driver routines** (parallel to the CE-1600F's disk-IOCS table in
 the floppy). **Dispatch:** IOCS number → `C`, slot number → `A` (`01H` = `S1:`, `02H` =
 `S2:`), `CALL Bank 3, 4008H`.
 
+**The direct call does not work.** `4008H` jumps to `49BEH`, which starts with a `POP AF` that belongs to the
+`PUSH AF` of the file handler at `49B2H`; a direct caller loses its return address
+[ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@49BE]. Go through the file dispatcher instead, as the
+ROM does for `83H`, `87H` and `90H`: `CALL 01DEH` with the number in `C`, the slot in `A`, and `DE` pointing one byte
+before a device name `"S1"` or `"S2"` (the ROM uses its own copy at `10DFH`, `DE` = `10DEH`). The name only selects the
+driver; the slot comes from `A`. [ROM:PC-1600-ROM/disasm/new/PC1600-P0-B0.asm@105C] For `89H`–`8BH`
+`DE` is also the logical sector, so there the name must lie at address sector + 1.
+
 | Name | # | Function |
 |---|---|---|
 | SET ID | `80H`–`87H` | same meaning as the corresponding CE-1600F routine (`PC-1600-Floppy-CE-1600F.md` §2.4) |
 | SET ID | `88H` | set the Media ID block, `(HL)+00H`..`(HL)+12H` |
-| SECTSET | `89H` | bank-select by logical sector number; `DE` = logical sector number, → address in `HL` |
+| SECTSET | `89H` | bank-select by logical sector number; `DE` = logical sector number, → address in `HL`. The file handler restores port 31H and sets 28H to 0 before it returns [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@500D], so through `01DEH` the caller gets the address but has to select the bank itself |
 | LOGREAD | `8AH` | read sectors (count in `B`, `200H` bytes each) into `(HL)`; `DE` = number of the first **logical** sector (not track/sector) |
 | LOGWRITE | `8BH` | write sectors from `(HL)`; params as `LOGREAD` |
-| GET DISKSIZ | `8CH` | RAM-disk size in 16 KB units → `C` |
-| GET RAMSIZ | `8DH` | installed RAM size in the slot given in `A` → `D` (16 KB units), `E` (remainder, 4 KB units) |
-| SEARCH BOOT | `8EH` | search for a bootable program; found → `NC` (carry clear) and slot number written to `FC16H` |
+| GET DISKSIZ | `8CH` | number of distinct 16 KB banks in the slot → `C`. **Destructive:** it writes a bank number into the first byte of every bank and restores only banks 0 and 1 [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4E50] |
+| GET RAMSIZ | `8DH` | installed RAM size in the slot given in `A` → `D`, `E` (remainder, 4 KB blocks). The manual gives `D` in 16 KB units, but the code counts `D` up and maps bank `D`/4, so a full 16 KB bank adds **4**; it stops at `40H` = 256 KB [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4EAA] |
+| SEARCH BOOT | `8EH` | search for a bootable program; looks at S1, then S2 (`A` is ignored); found → **CF = 1** and slot number written to `FC16H`; none → CF = 0 [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@50EF] |
 | START BOOT | `8FH` | start (run) the boot program |
-| SET DISKSIZ | `90H` | set the RAM-disk size, in 2 KB units, written to `F055H` (`S1:`) or `F05BH` (`S2:`) |
+| SET DISKSIZ | `90H` | despite the name, dissolves the RAM disk: it clears the header byte `55H` and adds the released RAM to the slot's **plain-RAM** size (2 KB units, at most `10H`) at `F055H` (`S1:`) or `F05BH` (`S2:`) [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4B7D] |
 
 (The line "`c80–c87` sinngemäß wie bei der Diskettenstation" in the source means these
 share the same function-code meanings as CE-1600F's `80H`–`87H` block — `DSKINIT`
 through `HFVERIFY` — just addressed to Bank 3/RAM-disk instead of Bank 5/floppy; `88H`
 onward is where the RAM-disk table diverges with its own routines.)
+
+**FORMAT (83H, `INITMDSK` 01E7H)** takes the number of leading 16 KB banks to keep as plain RAM in `B` (`INITMDSK`: in
+`C`). More than 16 banks left for the disk → CF = 1 [ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3.asm@4B27].
+`INIT "S2:","M"`/`"P"` does not test that result
+[ROM:PC-1600-ROM/disasm/new/PC1600-P1-B3B.asm@6494]: the program area is set up, the disk is not.
 
 ## 7. Disk buffer and IY-register work area — Systemhandbuch ch. 14
 
@@ -458,11 +497,8 @@ F000H–FFFFH addresses.
 
 ## Open items
 
-- `DIRSFT` / `CLSSFT` exact meaning (bit-shift counts for directory-entry-size and
-  cluster-size arithmetic — infer from §3.8 or the ROM).
+- `DIRSFT` exact meaning (bit-shift count, 16 directory entries per sector = 2^4). `CLSSFT` is settled, §5.2.
 - `SET DMA` semantics — is it a real DMA address or just a transfer buffer pointer?
-- 128 KB (F4H) geometry-table first-data-sector discrepancy (§5.2): Systemhandbuch
-  says `0008H`, ROM dump says `000BH`.
 - Media-ID table pointer at `4242H` (§5.2) vs. the ROM table's own `5006H` base —
   not yet reconciled.
 - Attribute-byte b1 (`"I"`) meaning (§5.4) — the source itself marks it `?`.
