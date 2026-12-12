@@ -673,10 +673,10 @@ One row per mnemonic; most common forms shown. `●`=may change, `—`=unchanged
 | `eai` | `n` | 2 | 7 | — | ● | — | — | A = A ^ n |
 | `bit` | `(addr)`, `(Rreg)` | 1–4 | 7–17 | — | ● | — | — | A & op → Z only |
 | `bii` | `a,n` / `(Rreg),n` | 2–5 | 7–20 | — | ● | — | — | Bit test immediate |
-| `rol` | — | 1 | 8 | ● | — | — | — | Rotate A left through C |
-| `ror` | — | 1 | 9 | ● | — | — | — | Rotate A right through C |
-| `shl` | — | 1 | 6 | ● | — | — | — | Shift A left; 0→bit0 |
-| `shr` | — | 1 | 9 | ● | — | — | — | Shift A right; 0→bit7 |
+| `rol` | — | 1 | 8 | ● | ● | ● | ● | Rotate A left through C |
+| `ror` | — | 1 | 9 | ● | ● | ● | ● | Rotate A right through C |
+| `shl` | — | 1 | 6 | ● | ● | ● | ● | Shift A left; 0→bit0 |
+| `shr` | — | 1 | 9 | ● | ● | ● | ● | Shift A right; 0→bit7 |
 | `drl` | `(x)` / `#(x)` | 1–2 | 12–16 | — | — | — | — | Digit rotate left (4-bit) |
 | `drr` | `(x)` / `#(x)` | 1–2 | 12–16 | — | — | — | — | Digit rotate right (4-bit) |
 | `aex` | — | 1 | 6 | — | — | — | — | Swap nibbles of A |
@@ -1343,7 +1343,7 @@ Typically used in a `lop` loop for block memory searches.
 #### ROL — Rotate Left Through Carry
 Rotates the accumulator left through the carry flag. The carry becomes the new bit 0; the old bit 7 becomes the new carry.
 `C ← a[7:0] ← C`
-**Flags:** C changes.
+**Flags:** C, Z, H and V change as for `shl` (H, V, Z from the emulator core, not checked in the ROM).
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -1354,7 +1354,7 @@ Rotates the accumulator left through the carry flag. The carry becomes the new b
 #### ROR — Rotate Right Through Carry
 Rotates the accumulator right through the carry flag. The carry becomes the new bit 7; the old bit 0 becomes the new carry.
 `C → a[7:0] → C`
-**Flags:** C changes.
+**Flags:** C, Z, H and V change as for `shr` (H, V, Z from the emulator core, not checked in the ROM).
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -1365,7 +1365,7 @@ Rotates the accumulator right through the carry flag. The carry becomes the new 
 #### SHL — Shift Left
 Shifts the accumulator left. Bit 7 moves into carry; 0 is shifted into bit 0.
 `C ← a[7:0] ← 0`
-**Flags:** C changes.
+**Flags:** C = old bit 7; Z from the result; H = old bit 3 (the bit that enters the high nibble); V = old bit 7 XOR old bit 6, as `adc a` with itself would give. The ROMs rely on Z [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@E401], H [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A32F] and V [ROM:PC-1500-ROM/disasm/ce158/CE-158-LOW.asm@82A2].
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -1376,7 +1376,7 @@ Shifts the accumulator left. Bit 7 moves into carry; 0 is shifted into bit 0.
 #### SHR — Shift Right
 Shifts the accumulator right. Bit 0 moves into carry; 0 is shifted into bit 7.
 `0 → a[7:0] → C`
-**Flags:** C changes.
+**Flags:** C = old bit 0; Z from the result; H = old bit 4 (the bit that enters the low nibble) [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A349]; V = 0 (from the emulator core, not checked in the ROM).
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -2079,8 +2079,8 @@ The ROM scans pages `0x00`–`0x6F` at every hardware reset, writing test patter
 
 | Command | Effect |
 |---|---|
-| `NEW` (RUN mode) | Clears variables only; BASIC program preserved |
-| `NEW` (PRO mode) | Clears BASIC program; variables preserved |
+| `NEW` (RUN mode) | ERROR 26, nothing changes [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@C80A] |
+| `NEW` (PRO mode) | Clears BASIC program and variables (runs on into `CLEAR`) [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@C85C] |
 | `NEW` (RESERVE mode) | Clears the programmed reserve keys/text |
 | `NEW 0` | Full reset to default program start (auto-detects internal vs. expansion RAM); wipes all memory |
 | `NEW &<offset>` | Sets `BASPRG_ST` to a custom offset, protecting assembly code below it from BASIC; writes `0xFF` at the new start and resets `BASPRG_END`/`BASPRG_EDT`, then fully re-initializes the interpreter |
@@ -2336,10 +2336,10 @@ Source: H-G. Schlieker, *PC-1500 ROM-Unterprogramme* (Bremen, August 1983), whic
 | VMJ | Addr | Description | Syntax | Entry | Modified |
 |---|---|---|---|---|---|
 | `(0x50)` | `0xDA71` | 16×16-bit integer multiply U×Y → X:Y; C=1 if result > 16 bits | `CD 50` | U, Y=integers | X, Y, U, A |
-| `(0x52)` | `0xF663` | Normalize AR-X (exponent/mantissa align); A=sign. Error 0x19→UH+C if overflow | `CD 52` | A=sign, AR-X=raw result | X, Y, U, A |
+| `(0x52)` | `0xF663` | Normalize AR-X (exponent/mantissa align); A=sign. Overflow: C=1, UH=0x25 (error 37) | `CD 52` | A=sign, AR-X=raw result | X, Y, U, A |
 | `(0x54)` | `0xF7B0` | Set XH=YH=0x7A — required before most AR math calls | `CD 54` | — | XH=0x7A, YH=0x7A only |
 | `(0x56)` | `0xF73D` | Copy 8 bytes (XH:10–17) → (YH:00–07); if both→7Axx: AR-Y→AR-X | `CD 56` | X, Y→areas | XL=0x18, YL=0x08, UL=0xFF |
-| `(0x58)` | `0xF084` | Division: AR-X = AR-X / AR-Y; div/0 → UH=0x1A, C=1 | `CD 58` | AR-X, AR-Y, XH=YH=0x7A | X=0x7A00, Y=0x7A08, U, A |
+| `(0x58)` | `0xF084` | Division: AR-X = AR-X / AR-Y; C=1 on error: div/0 UH=0x26 (error 38), overflow UH=0x25 (error 37) | `CD 58` | AR-X, AR-Y, XH=YH=0x7A | X=0x7A00, Y=0x7A08, U, A |
 | `(0x5E)` | `0xF7A7` | Transfer RNG value (0x7B01–0x7B07) to AR-X | `CD 5E` | YH=0x7A | X=0x7A08, Y, UL |
 | `(0x5C)` | `0xF61B` | Generate random number | `CD 5C` | — | — |
 | `(0x60)` | `0xF6B4` | Split AR-X into integer (AR-X) and fractional (AR-Y) parts | `CD 60` | XH=YH=0x7A | X=0x7A08, Y=0x7A18, U, A=exp |

@@ -45,9 +45,9 @@ Two header formats exist, one per device family:
 | 0x01 | 1 | Type byte | See §2.2 |
 | 0x02 | 3 | `"COM"` | ASCII `0x43 0x4F 0x4D` — magic continuation |
 | 0x05 | 16 | Filename | CP437, null-padded to 16 bytes; trailing nulls trimmed on read |
-| 0x15 | 2 | Load start address | Big-endian; meaningful for MACHINE only; `0x0000` otherwise |
+| 0x15 | 2 | Load start address | Big-endian; used on loading for MACHINE only. `CSAVE` writes the real start for a program too, and page:`08` for the reserve memory |
 | 0x17 | 2 | Data length | Big-endian; **capacity − 1** encoding (see §2.3); not meaningful for VARIABLES |
-| 0x19 | 2 | Auto-run address | Big-endian; meaningful for MACHINE only; `0x0000` otherwise |
+| 0x19 | 2 | Auto-run address | Big-endian; used for MACHINE only: `0xFFFF` = no auto-run (§5). A program has its end address + 1 here |
 
 **Total: 27 bytes.**
 
@@ -72,7 +72,9 @@ The length field stores **capacity − 1**, i.e. `actual_payload_length − 1`.
 Confirmed from hardware: the Reserve Area dump is 215 bytes total = 27-byte header +
 188-byte payload; the wire length field is `0x00BB` = 187 = 188 − 1.
 
-**Exception — VARIABLES:** the length field is always `0x0000` (parsed as 1, meaningless).
+**Exception — VARIABLES:** the length field is meaningless. It is `0x0000` when `PRINT #` gave a file name; without one only
+the header bytes up to 0x17 are cleared, and the low length byte and the auto-run field keep old memory contents
+[ROM:PC-1500-ROM/disasm/ce158/CE-158-LOW.asm@9DF1].
 The true payload extent must be determined by reading records until EOF (see §6).
 
 ### 2.4 Address and Filename Notes
@@ -96,7 +98,7 @@ The true payload extent must be determined by reading records until EOF (see §6
 | 0x04 | 1 | Type byte | See §3.2 |
 | 0x05 | 3 | Data length | Little-endian, 3 bytes; actual payload length (no capacity−1 encoding) |
 | 0x08 | 3 | Load start address | Little-endian, 3 bytes; MACHINE only; `0x000000` otherwise |
-| 0x0B | 3 | Auto-run address | Little-endian, 3 bytes; MACHINE only; `0x000000` otherwise |
+| 0x0B | 3 | Auto-run address | Little-endian, 3 bytes; MACHINE only, low 16 bits `0xFFFF` = no auto-run (§5); `0x000000` for the other types |
 | 0x0E | 2 | End marker | Always `0x00 0x0F` |
 
 **Total: 16 bytes.**
@@ -167,8 +169,11 @@ The payload is **raw machine code bytes** with no framing or structure.
 - **CE-158**: load address and optional auto-run address are in the header (§2.1).
 - **PC-1600**: same, using the 3-byte header fields.
 - The payload is loaded verbatim at the address given in the header's load start address
-  field.  If the auto-run address is non-zero (CE-158: non-`0x0000`; PC-1600: non-`0x000000`)
-  execution begins there after loading.
+  field.
+- **Auto-run, CE-158**: after `CLOAD M` the ROM jumps to the auto-run address unless it is `0xFFFF`; `0x0000` is *not*
+  "none", the machine would start at 0000H [ROM:PC-1500-ROM/disasm/ce158/CE-158-LOW.asm@9272].
+- **Auto-run, PC-1600**: none if the low 16 bits are `0xFFFF`; `BSAVE` without a start address writes that (bank byte `00`:
+  header bytes `FF FF 00`, seen in Calc-U). Any other value is the start address.
 
 ---
 
@@ -194,7 +199,7 @@ Each record is preceded by a `0x00` separator byte, including the first:
 [0x00] [4-byte prefix] [data]   ← repeated for each variable / array
 ```
 
-The CE-158 length field is always `0x0000` for Variables files (meaningless).  Read until
+The CE-158 length field is meaningless for Variables files (§2.3).  Read until
 EOF; there is no trailing terminator byte after the last record.
 
 ### 6.2 Record Prefix — Discriminator

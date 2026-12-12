@@ -90,10 +90,10 @@ Source: H-G. Schlieker, *PC-1500 ROM-Unterprogramme* (Bremen, August 1983), whic
 | VMJ | Addr | Description | Syntax | Entry | Modified |
 |---|---|---|---|---|---|
 | `(0x50)` | `0xDA71` | 16×16-bit integer multiply U×Y → X:Y; C=1 if result > 16 bits | `CD 50` | U, Y=integers | X, Y, U, A |
-| `(0x52)` | `0xF663` | Normalize AR-X (exponent/mantissa align); A=sign. Error 0x19→UH+C if overflow | `CD 52` | A=sign, AR-X=raw result | X, Y, U, A |
+| `(0x52)` | `0xF663` | Normalize AR-X (exponent/mantissa align); A=sign. Overflow: C=1, UH=0x25 (error 37) | `CD 52` | A=sign, AR-X=raw result | X, Y, U, A |
 | `(0x54)` | `0xF7B0` | Set XH=YH=0x7A — required before most AR math calls | `CD 54` | — | XH=0x7A, YH=0x7A only |
 | `(0x56)` | `0xF73D` | Copy 8 bytes (XH:10–17) → (YH:00–07); if both→7Axx: AR-Y→AR-X | `CD 56` | X, Y→areas | XL=0x18, YL=0x08, UL=0xFF |
-| `(0x58)` | `0xF084` | Division: AR-X = AR-X / AR-Y; div/0 → UH=0x1A, C=1 | `CD 58` | AR-X, AR-Y, XH=YH=0x7A | X=0x7A00, Y=0x7A08, U, A |
+| `(0x58)` | `0xF084` | Division: AR-X = AR-X / AR-Y; C=1 on error: div/0 UH=0x26 (error 38), overflow UH=0x25 (error 37) | `CD 58` | AR-X, AR-Y, XH=YH=0x7A | X=0x7A00, Y=0x7A08, U, A |
 | `(0x5E)` | `0xF7A7` | Transfer RNG value (0x7B01–0x7B07) to AR-X | `CD 5E` | YH=0x7A | X=0x7A08, Y, UL |
 | `(0x5C)` | `0xF61B` | Generate random number | `CD 5C` | — | — |
 | `(0x60)` | `0xF6B4` | Split AR-X into integer (AR-X) and fractional (AR-Y) parts | `CD 60` | XH=YH=0x7A | X=0x7A08, Y=0x7A18, U, A=exp |

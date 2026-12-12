@@ -43,10 +43,10 @@ One row per mnemonic; most common forms shown. `●`=may change, `—`=unchanged
 | `eai` | `n` | 2 | 7 | — | ● | — | — | A = A ^ n |
 | `bit` | `(addr)`, `(Rreg)` | 1–4 | 7–17 | — | ● | — | — | A & op → Z only |
 | `bii` | `a,n` / `(Rreg),n` | 2–5 | 7–20 | — | ● | — | — | Bit test immediate |
-| `rol` | — | 1 | 8 | ● | — | — | — | Rotate A left through C |
-| `ror` | — | 1 | 9 | ● | — | — | — | Rotate A right through C |
-| `shl` | — | 1 | 6 | ● | — | — | — | Shift A left; 0→bit0 |
-| `shr` | — | 1 | 9 | ● | — | — | — | Shift A right; 0→bit7 |
+| `rol` | — | 1 | 8 | ● | ● | ● | ● | Rotate A left through C |
+| `ror` | — | 1 | 9 | ● | ● | ● | ● | Rotate A right through C |
+| `shl` | — | 1 | 6 | ● | ● | ● | ● | Shift A left; 0→bit0 |
+| `shr` | — | 1 | 9 | ● | ● | ● | ● | Shift A right; 0→bit7 |
 | `drl` | `(x)` / `#(x)` | 1–2 | 12–16 | — | — | — | — | Digit rotate left (4-bit) |
 | `drr` | `(x)` / `#(x)` | 1–2 | 12–16 | — | — | — | — | Digit rotate right (4-bit) |
 | `aex` | — | 1 | 6 | — | — | — | — | Swap nibbles of A |
@@ -713,7 +713,7 @@ Typically used in a `lop` loop for block memory searches.
 #### ROL — Rotate Left Through Carry
 Rotates the accumulator left through the carry flag. The carry becomes the new bit 0; the old bit 7 becomes the new carry.
 `C ← a[7:0] ← C`
-**Flags:** C changes.
+**Flags:** C, Z, H and V change as for `shl` (H, V, Z from the emulator core, not checked in the ROM).
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -724,7 +724,7 @@ Rotates the accumulator left through the carry flag. The carry becomes the new b
 #### ROR — Rotate Right Through Carry
 Rotates the accumulator right through the carry flag. The carry becomes the new bit 7; the old bit 0 becomes the new carry.
 `C → a[7:0] → C`
-**Flags:** C changes.
+**Flags:** C, Z, H and V change as for `shr` (H, V, Z from the emulator core, not checked in the ROM).
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -735,7 +735,7 @@ Rotates the accumulator right through the carry flag. The carry becomes the new 
 #### SHL — Shift Left
 Shifts the accumulator left. Bit 7 moves into carry; 0 is shifted into bit 0.
 `C ← a[7:0] ← 0`
-**Flags:** C changes.
+**Flags:** C = old bit 7; Z from the result; H = old bit 3 (the bit that enters the high nibble); V = old bit 7 XOR old bit 6, as `adc a` with itself would give. The ROMs rely on Z [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@E401], H [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A32F] and V [ROM:PC-1500-ROM/disasm/ce158/CE-158-LOW.asm@82A2].
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|
@@ -746,7 +746,7 @@ Shifts the accumulator left. Bit 7 moves into carry; 0 is shifted into bit 0.
 #### SHR — Shift Right
 Shifts the accumulator right. Bit 0 moves into carry; 0 is shifted into bit 7.
 `0 → a[7:0] → C`
-**Flags:** C changes.
+**Flags:** C = old bit 0; Z from the result; H = old bit 4 (the bit that enters the low nibble) [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A349]; V = 0 (from the emulator core, not checked in the ROM).
 
 | Format | Opcode | Bytes | Cycles |
 |---|---|---|---|

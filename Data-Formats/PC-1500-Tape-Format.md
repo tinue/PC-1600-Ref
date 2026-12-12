@@ -110,15 +110,21 @@ A complete PC-1500 BAS file on tape is laid out as follows:
 │  ...                                    │
 ├─────────────────────────────────────────┤
 │  Data block N:   ≤80 bytes (ORDER_INV)  │
-│  (no checksum for the final partial     │
-│   block — the block counter does not    │
-│   reach the next multiple of 80)        │
+│  Checksum N:      2 bytes (4 nibbles)   │
+├─────────────────────────────────────────┤
+│  1-tone, 0.27 s                         │
+│  End mark: 0x55 (2 nibbles)             │
+│  1-tone, 0.27 s                         │
 └─────────────────────────────────────────┘
 ```
 
 ### Block Counter Mechanics (`BLK_OLD = 80`)
 
 The C reference tool uses an internal byte counter (`ptrFile->count`) that starts at `BLK_OLD - 40 = 40` immediately after the ident nibble is read. Each header or data byte increments the counter. When the counter reaches a multiple of `BLK_OLD` (80), a 2-byte checksum is read from the tape and the checksum accumulator is reset. The counter itself is never reset.
+
+The tool stops reading at the last data byte. On the tape the last block, also a partial one, has its checksum like every
+other: the ROM writes it in every case [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@BC48] and checks it on loading [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@BD47]. After it come 0.27 s of 1-tone, the
+byte `0x55` and again 0.27 s of 1-tone [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@BBFD].
 
 ```
 After ident nibble:  count = 40
@@ -236,7 +242,7 @@ The 2-byte checksum occupies **4 nibble frames** on the tape (2 bytes × 2 nibbl
 | Data length       | `0x071C` = **1820 bytes** |
 | Entry address     | `0x1000`                |
 | Data blocks       | 22 full (80 B) + 1 partial (60 B) = 23 total |
-| Checksums skipped | 1 (header) + 22 (full blocks) = 23 × 2 bytes = 46 bytes |
+| Checksums skipped | 1 (header) + 22 (full blocks) = 23 × 2 bytes = 46 bytes; the one behind the partial block is not read |
 | Reference BIN     | 1820 bytes, starts with `00 01 4D 22 20 22 F0 85 3A F1...` |
 
 ### Nibble stream accounting
@@ -248,7 +254,8 @@ The 2-byte checksum occupies **4 nibble frames** on the tape (2 bytes × 2 nibbl
 3640 nibbles — 1820 data bytes
 88 nibbles — 22 intermediate checksums (22 × 4)
 ─────────────────────────────────────
-3813 nibbles total after sync tone
+3813 nibbles read after the sync tone; then 4 nibbles checksum of the last block,
+                a pause of 1-tone and the end mark 0x55
 ```
 
 ---
@@ -260,7 +267,7 @@ The 2-byte checksum occupies **4 nibble frames** on the tape (2 bytes × 2 nibbl
 #define ORDER_INV        1      // lsq first, msq second
 #define IDENT_PC1500  0x0A      // sync ident nibble
 #define IDENT_PC15_BAS 0xA1     // BASIC file
-#define EOF_15         0x55     // end-of-file marker (not present in BAS output)
+#define EOF_15         0x55     // end-of-file marker (the ROM writes it after the last checksum)
 #define BASE_FREQ2     2500     // standard PC-1500 base frequency (Hz)
 #define BASE_FREQ5     1250     // SuperTape lead-in (unsupported by C tool)
 #define BIT_0            8      // transitions per bit period (low)

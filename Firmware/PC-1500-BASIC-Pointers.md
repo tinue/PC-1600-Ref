@@ -123,8 +123,8 @@ The `NEW` command (`$C80A`) behaves differently depending on the active system m
 ### 9.1 NEW (No Arguments)
 The effect depends on the current computer mode:
 
-*   **RUN Mode:** **Clears Variables.** It deletes all dimensioned and simple variables but preserves the BASIC program in memory.
-*   **PRO Mode:** **Clears Program.** It deletes the BASIC program lines but typically preserves the variables.
+*   **RUN Mode:** **ERROR 26.** The mode mask of `NEW` allows PRO and RESERVE only [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@C80A].
+*   **PRO Mode:** **Clears Program and Variables.** It deletes the BASIC program lines, then runs on into `CLEAR` [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@C85C].
 *   **RESERVE Mode:** **Clears Reserve Area.** It clears the programmed reserve keys/text.
 
 ### 9.2 NEW <Address> (e.g., NEW 0, NEW &112)

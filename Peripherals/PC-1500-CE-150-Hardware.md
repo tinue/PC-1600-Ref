@@ -150,19 +150,23 @@ counters at `&79ED` (X) / `&79EF` (Y).
 ("solenoid(+)" / "solenoid(−)" on the DPG1802 internal connector). Self‑holding magnet,
 ~4.85 V, ~1.1 A peak, energised ~5 ms per pen up/down (manual §5‑2, §3). Firmware pen
 state at `&79E9` / `&79EC`; handler `PENUPDOWN` = `&AAE3`.
-`PB7` (input, 10 kΩ pull‑up) ← the **PRINT** push‑button on the CE‑150 case.
+`PB2` (input) ← **colour** position sensor. `PB6` (input) ← **low battery**. `PB7` (input, 10 kΩ pull‑up) ← the
+**paper feed** key on the CE‑150 case (interrupt mask b1; its level is read at MSK b5) [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A306]. Pin functions as in
+the PC-1500 TRM's table "CE-150 I/O PC" (printed p. 106); the ROM uses exactly these. An earlier reading of the
+schematic had PB7 as the PRINT button.
 
-### Port A — cassette REMOTE + colour/misc
+### Port A — cassette REMOTE + PRINT switch
 `PA1–PA4` → **M54515P** → **Relay 1 / Relay 2** → **REMOTE‑0 / REMOTE‑1** jack contacts
 (cassette motor control). Handlers `REMOTEON` = `&BF11`, `REMOTEOFF` = `&BF43`,
 `RMT` = `&BEF9`.
 `PA0` (buffered out; note the sheet's "100 kΩ ×6 pcs (except PA0)" — PA0 alone has no
 pull) → 10 kΩ into the cassette **read** amplifier (first TC40H000P gate). Read‑path
 enable / return.
-`PA5` (input) ← 10 kΩ/10 kΩ divider sense node. The board carries a `VR 22 kΩ` trimmer
+`PA5` (input) ← the **PRINT** switch (TRM p. 106: "manual print mode assignment"). An earlier reading of the schematic
+had it as the battery sense node; the ROM reads the battery at `PB6`. The board carries a `VR 22 kΩ` trimmer
 set at manufacture so "Point A = 1.0 V" when "Point B = 4.81–4.85 V" and "VCC 3.9–4.1 V"
 (note on sheet ‑33‑) — a supply/low‑battery monitor.
-`PA6`, `PA7` (inputs, pulled) ← pen/paper/colour position sensing (the "Color position
+`PA6`, `PA7` are not used by the ROM; the colour sensor is on `PB2` (the "Color position
 sensor" contact of manual §5‑5: DC 24 V max, 100 mA max).
 
 ### Serial pins
@@ -244,8 +248,8 @@ Two bus signals matter for ROM/overlay arbitration in a multi‑module chain:
    address.
 3. Window/decode is `(/(A15·/A14))` from a TC40H000P NAND pair, then A13 (ROM) / A13·A12
    (LH5810), then `ME1`/`R/W`.
-4. Port C → stepper phases (via LB1287); Port B → pen solenoid + PRINT key; Port A →
-   cassette REMOTE relays + supply sense + position sensors.
+4. Port C → stepper phases (via LB1287); Port B → pen solenoid + colour sensor, battery, paper feed key; Port A →
+   cassette REMOTE relays + PRINT switch.
 5. Cassette **data** is host‑side (`CMTIN`/`CMTOUT` on the 60‑pin bus); the CE‑150 only
    does analog conditioning and relay motor control.
 6. The CE‑150 **buffers** the bus to the rear connector (address out‑only, data

@@ -213,8 +213,8 @@ The ROM scans pages `0x00`–`0x6F` at every hardware reset, writing test patter
 
 | Command | Effect |
 |---|---|
-| `NEW` (RUN mode) | Clears variables only; BASIC program preserved |
-| `NEW` (PRO mode) | Clears BASIC program; variables preserved |
+| `NEW` (RUN mode) | ERROR 26, nothing changes [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@C80A] |
+| `NEW` (PRO mode) | Clears BASIC program and variables (runs on into `CLEAR`) [ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm@C85C] |
 | `NEW` (RESERVE mode) | Clears the programmed reserve keys/text |
 | `NEW 0` | Full reset to default program start (auto-detects internal vs. expansion RAM); wipes all memory |
 | `NEW &<offset>` | Sets `BASPRG_ST` to a custom offset, protecting assembly code below it from BASIC; writes `0xFF` at the new start and resets `BASPRG_END`/`BASPRG_EDT`, then fully re-initializes the interpreter |
