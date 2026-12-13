@@ -115,7 +115,10 @@ port number:
 
 (The 50H–53H overlap in the source table is as printed; the SC-7852 I/O-map page renders
 the split as "50H = HD61102 (IC2)+(IC3), 58H = IC3, 5BH = IC2" — i.e. within 50–5FH the
-A2/A3/A4/A5 combination picks controller + instruction/data + which half.)
+A2/A3/A4/A5 combination picks controller + instruction/data + which half. The ROM follows
+the chip-select table: 58H–5BH is IC2 (x 0–63, 128–155), 54H–57H is IC3 (x 64–127)
+[ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8A0F]. The Systemhandbuch calls them
+driver I = 58H and driver II = 54H.)
 
 **Command/data/status port assignment within each 4-port block, confirmed 2026-08-30 by
 a headless trace of the genuine PC-1600 boot ROM (`romI-0.bin`/`romIV-6.bin`) executing

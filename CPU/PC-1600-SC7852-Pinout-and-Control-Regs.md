@@ -94,8 +94,8 @@ TRM §7.1.1(3). "Similar to the Z-80A, the SC-7852 has a 256-byte I/O space (00H
 | **30H–3FH** | **SC-7852 internal LSI control-register port** (see §7.2) |
 | 40H–4FH | System reserve (E# strobe region 40H–5FH) |
 | 50H | HD61102 LCD column drivers — **both** (IC2) and (IC3) |
-| 58H | HD61102 LCD column driver (IC3) |
-| 5BH | HD61102 LCD column driver (IC2) |
+| 54H–57H | HD61102 LCD column driver (IC3) |
+| 58H–5BH | HD61102 LCD column driver (IC2). The TRM prints "58H = IC3, 5BH = IC2"; its own chip-select table and the ROM contradict the first [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8A0F] |
 | (5CH–5FH) | System reserve |
 | 60H–6FH | S2 (Slot 2), second window (KA0#) |
 | 78H–7FH | CE-1600F (floppy) |

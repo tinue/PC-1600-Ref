@@ -38,8 +38,9 @@ contents).
 | 28H–2FH | Slot 2 (S2) I/O — Port 28H vertical-bank select (`PC-1600-Bank-Switching.md` Part 2) | `KA1#`/`KA2#` (pins 53/54) |
 | 30H–3FH | **SC-7852 internal control-register block** — §4 (detail in `PC-1600-SC7852-Pinout-and-Control-Regs.md` §7.2) | — |
 | 40H–4FH | System reserve | `E` strobe covers 40H–5FH |
-| 50H–57H | HD61102 LCD column driver — mostly IC2; §5 and `PC-1600-Display-Hardware.md` §3 | `E` (pin 60) |
-| 58H–5BH | HD61102 LCD column driver — mostly IC3 | `E` |
+| 50H–53H | HD61102 LCD column drivers, both at once (write only); §5 and `PC-1600-Display-Hardware.md` §3 | `E` (pin 60) |
+| 54H–57H | HD61102 LCD column driver IC3 (driver II: x 64–127, status symbols) [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8A0F] | `E` |
+| 58H–5BH | HD61102 LCD column driver IC2 (driver I: x 0–63 and 128–155) [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@8A0F] | `E` |
 | 60H–6FH | Slot 2 (S2) I/O, second window | `KA0#` (pin 55) |
 | 70H–77H | CE-1600F (floppy), **second unit** — mirrors 78H–7FH (Appendix 6) | — |
 | 78H–7FH | CE-1600F (floppy) — port-level detail in `PC-1600-Floppy-CE-1600F.md` §2.6 | — |
@@ -525,8 +526,9 @@ for §6.1 never slips, so **it answers the probe**.
 | 28-2FH | S2 (Slot 2) I/O |
 | 30-3FH | SC7852 internal control registers |
 | 40-4FH | System reserve |
-| 50-57H | HD61202 LCD driver (IC2) |
-| 58-5BH | HD61202 LCD driver (IC3) |
+| 50-53H | HD61102 LCD drivers, both |
+| 54-57H | HD61102 LCD driver II (IC3) |
+| 58-5BH | HD61102 LCD driver I (IC2) |
 | 60-6FH | S2 (Slot 2) I/O |
 | 78-7FH | CE-1600F |
 | 80-83H | CE-1600P |
