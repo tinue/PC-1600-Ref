@@ -38,7 +38,9 @@ The scans are catalogued with their local paths in `sources/sources.yaml` (check
 - **Display:** which segments of the Japanese romaji/kana indicators X35 and X59 light; how the status-line Y6f / X49-X64 wiring is driven in software; IC2/IC3 ADC pin levels. `Display/PC-1600-Display-Hardware.md` ("TODO").
 - **Storage:** `DIRSFT` meaning; whether `SET DMA` is a real DMA address; attribute-byte b1 (`"I"`). `Storage/PC-1600-Filesystem.md` ("Open items").
 - **Memory:** program-area behaviour at bank boundaries (`BLOAD` of a file larger than one bank, `NEW` vs `NEW0` inside a program module, whether S0's header moves to bank 2). The tests that were run are in `sources/evidence/program-area-tests/`.
-- **Firmware:** what F000H-F05BH holds beyond PTR1-PTRG. `Firmware/PC-1600-Work-Area-Map.md`.
+- **Firmware:** what F000H-F05BH holds beyond PTR1-PTRG. `Firmware/PC-1600-Work-Area-Map.md`. Why `PZONE "COM1:",0` cures the TAB defect on COM1: and which units have it (test: the bulletin's example with both settings). `Firmware/PC-1600-ROM-Defects.md` §6. The predictions in `Firmware/ROM-Hardware-Tests.md` have not been run on real machines.
+- **CE-150:** what port B bit 4 is wired to (it selects the cassette sync bytes 10H-17H or 18H-1FH); whether PA0 = 1 blocks the read amplifier; the purpose of 79D3H = 55H.
+- **CE-158:** what the ROM expects at A297H of an earlier CE-150 ROM, of which there is no dump; which chip UART type 01 (SETDEV_REG b7/b6) is. 11 is the CDP1854; by their tables 00 is a 6850 and 10 an 8251.
 - **Machines:** the power-on sequence (TRM 3.5) and 5.14 are not yet transcribed into `Machines/PC-1600-Machine-Overview.md`.
 
 ## Housekeeping

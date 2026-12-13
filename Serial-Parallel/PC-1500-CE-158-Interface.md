@@ -22,7 +22,8 @@ Cassette and the CE-158X addendum are not covered yet.
 
 [ROM:PC-1500-ROM/disasm/ce158/CE-158-LOW.asm] names the equates (`CE158_UART_DATAW` …,
 `CE158_PRT_A` …). The bank-switch mechanism (keyword dispatch through LOW's `MAIN_ENTRY`, the
-`SPU`/`RPU` trampoline at 7A28H) is described in the disassembly's notes.
+`SPU`/`RPU` trampoline at 7A28H) is described in
+[PC-1500-CE-158-Firmware.md](PC-1500-CE-158-Firmware.md).
 
 ## 3. Port bits
 

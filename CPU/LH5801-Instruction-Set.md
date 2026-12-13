@@ -580,7 +580,7 @@ Transfers a 16-bit register or the stack/program counter into Xreg.
 | `sta #(u)` | `0xFD 0x2E` | 2 | 10 |
 | `sta #(pp)` | `0xFD 0xAE a b` | 4 | 16 |
 
-*Note: `sta VH` (opcode `0x38`) is functionally identical to `nop`.*
+*Note: `sta VH` (opcode `0x38`) is functionally identical to `nop`. The other V-register opcodes: `LH5801-V-Register.md`.*
 
 ---
 
