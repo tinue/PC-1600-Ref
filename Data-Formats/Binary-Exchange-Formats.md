@@ -126,41 +126,49 @@ Detection: `data[0] == 0xFF && data[1] == 0x10 && data[2] == 0x00 && data[3] == 
 
 ## 4. Payload: Tokenized BASIC
 
-Source: Sharp PC-1500 Technical Reference Manual §5-3-5.
-
-The BASIC payload is a linked list of tokenized program lines stored sequentially.  The
-PC-1500 re-chains the lines into RAM at their actual load addresses after reception.
+The payload is the program's lines as they stand in RAM, one after the other, with **no end mark and no checksum**
+[EMU:c1600-serial-capture]. The header's length counts exactly these bytes (CE-158: count − 1). The receiving ROM
+places the lines at its own program start.
 
 ### 4.1 Line Structure
 
 ```
-[next_addr: 2 bytes BE] [line_no: 2 bytes BE] [tokens...] [0x00]
+[line_no: 2 bytes BE] [length: 1 byte] [tokens...] [0x0D]
 ```
 
 | Field | Size | Content |
 |---|---|---|
-| Next address | 2 bytes, big-endian | RAM address of the next line (set by PC after load) |
 | Line number | 2 bytes, big-endian | BASIC line number |
-| Tokens | variable | Tokenized line content (see §4.2) |
-| Line terminator | 1 byte | Always `0x00` |
+| Length | 1 byte | number of bytes after this one, the `0x0D` included |
+| Tokens | variable | the line's text and keyword codes (§4.2) |
+| End of line | 1 byte | `0x0D` |
+
+Captured: `10 PRINT "HELLO"` / `20 GOTO 10` [EMU:c1600-serial-capture]:
+
+| Machine | Payload |
+|---|---|
+| PC-1500 (CE-158 `CSAVE`) | `00 0A 0A F0 97 22 48 45 4C 4C 4F 22 0D` `00 14 05 F1 92 31 30 0D` (21 bytes, length field `0014`) |
+| PC-1600 (`SAVE "COM1:"`) | `00 0A 0A F0 97 22 48 45 4C 4C 4F 22 0D` `00 14 07 F1 92 1F 00 0A 00 0D` (23 bytes, length field `000017`) |
+
+The PC-1600 file on a CE-1600F disk is byte for byte the serial stream, header included [EMU:c1600-serial-capture].
 
 ### 4.2 Token Encoding
 
-| Byte range | Meaning |
+| Byte(s) | Meaning |
 |---|---|
 | `0x20`–`0x7F` | Literal character (ASCII / CP437) |
-| `0xF0 xx` | BASIC keyword, first token table |
-| `0xF1 xx` | BASIC keyword, second token table |
+| `0xF0 xx`, `0xF1 xx` | BASIC keyword of the system ROM |
+| `0xE6 xx`, `0xE8 xx`, … | keyword of a peripheral ROM (CE-150 `E6xx`, CE-158 `E8xx`; [`PC-1500-Peripheral-Commands.md`](../Firmware/PC-1500-Peripheral-Commands.md)) |
+| `0xF2 xx` | PC-1600 keywords that the PC-1500 lacks |
+| `0x1F hi lo 0x00` | PC-1600 MODE 0: a line number after a jump keyword (`GOTO`, `GOSUB`, `THEN`, `RESTORE`, …) in binary ([`PC-1600-ROM-Defects.md`](../Firmware/PC-1600-ROM-Defects.md)); the PC-1500 and MODE 1 keep it as ASCII digits (`31 30` above) |
 
-The full keyword-to-token mapping is maintained by the `KeywordRegistry` in the
-SharpBasicShared library.
+The keyword-to-token mapping is `Keyword-Tokens.md` in Sharp-BASIC-Ref.
 
-### 4.3 Program Terminator
+### 4.3 End of the program
 
-The payload ends with a two-byte null next-address: `0x00 0x00`.  This signals end of
-program to the PC.
-
----
+The serial stream and the disk file end after the last line's `0x0D`. The `0xFF` end mark that follows a program
+in RAM [`PC-1500-RAM-Sizing-and-NEW.md`](../Memory/PC-1500-RAM-Sizing-and-NEW.md) is not sent; the PC-1500's
+cassette does carry it, and counts it in its length field (`WAV-Cassette-Format-1500-1600.md`).
 
 ## 5. Payload: Machine Language
 
@@ -421,7 +429,7 @@ are `0x00`.
 
 | Type | CE-158 type byte | Payload length source | Payload structure |
 |---|---|---|---|
-| BASIC | `0x40` (`@`) | Header length field (capacity−1) | Linked list of tokenized lines, `0x00 0x00` terminator |
+| BASIC | `0x40` (`@`) | Header length field (capacity−1) | Tokenized lines `[line][len][tokens][0D]`, no terminator |
 | Machine | `0x42` (`B`) | Header length field (capacity−1) | Raw machine code bytes |
 | Reserve Area | `0x41` (`A`) | Header length field (capacity−1) | 3 × 26-byte labels + 110-byte key pool |
 | Variables | `0x48` (`H`) | EOF (header field meaningless) | Positional `[0x00][prefix][data]` records |
