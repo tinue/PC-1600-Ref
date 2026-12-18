@@ -22,8 +22,8 @@ Cross‑references in this repo:
 - Window/bank context: `../Memory/PC-1500-Address-Decoding.md` §2.1 (Y2 = &8000–&BFFF),
   `../CPU/LH5801-PU-PV-Signals.md` (PV selects CE‑150 vs CE‑158 ROM in that window).
 - Bus pinout: `../Expansion/PC-1500-Connectors.md` §2.2 (60‑pin connector).
-- Software side of the same registers/ROM: `Sharp-BASIC-Ref/CE-150-Reference.md`
-  ("Internal Technical Reference") and `Sharp-BASIC-Ref/reference/CE-150.lib`.
+- Software side of the same registers/ROM: `Sharp-BASIC-Ref/PC-1500-BASIC-Reference.md`
+  ("CE-150 — Internal Technical Reference") and the listing `PC-1500-ROM/disasm/ce150/CE-150.asm`.
 
 Confidence is called out per item: **[schematic]** = read directly off sheet ‑33‑/‑34‑,
 **[confirmed]** = schematic finding independently matches the ROM‑disassembly symbol files,
@@ -50,15 +50,15 @@ Confidence is called out per item: **[schematic]** = read directly off sheet ‑
 
 | Range | Device | Notes |
 |---|---|---|
-| **&A000–&BFFF** | LH5367‑02 ROM (8 KB) | Character vectors `&A000–&A28A`, then handler code up through `&BFxx`. **[confirmed]** — matches `CE-150.lib` symbol span. |
-| **&B000–&BFFF** page, low nibble | LH5810 register file | Software uses `&B00A–&B00F` (see §4). LH5810 register = address bits A3..A0. **[confirmed]** |
+| **&A000–&BFFF** | LH5367‑02 ROM (8 KB) | Character vectors `&A000–&A28A`, then handler code up through `&BFxx`. **[confirmed]** — matches the ROM listing. |
+| **&B000–&BFFF** page, low nibble | LH5810 register file | Software uses `&B008` and `&B00A–&B00F` (see §4). LH5810 register = address bits A3..A0. **[confirmed]** |
 | EX‑BOX rear connector | pass‑through + regenerated bus | §7 |
 
 The ROM and the LH5810 register file **overlap** at `&B00A–&B00F`: both devices decode that
 address. Writes are unambiguous (mask ROM ignores them → LH5810). For **reads** of
 `&B00A–&B00F` the LH5810 must win (the firmware reads back the IRQ‑flag and port‑input
-registers). The `CE-150.lib` / CE‑150‑Reference annotate every one of these registers
-"(ME1)", which suggests the LH5810 read is qualified by the **ME1** strobe specifically
+registers). The ROM reaches every one of these registers through ME1 (`#(…)` in the
+listing), which suggests the LH5810 read is qualified by the **ME1** strobe specifically
 while the ROM output‑enable is suppressed (via **OD**, pin 60) during that cycle.
 **Emulator guidance:** route the whole `&B00x` LH5810 register file to the I/O chip, not
 to ROM, for both read and write. Exact ROM‑vs‑LH5810 read arbitration hardware is
@@ -97,8 +97,7 @@ CE‑158 is also chained (PV picks CE‑150 vs CE‑158 in this same window).
 | R/W, ME0, ME1, DME0, DME1, W0, W1, INT, WAIT, RES, φOS | straight off the 60‑pin bus | |
 
 Net: LH5810 selected for `A15=1, A14=0, A13=1, A12=1` ⇒ **&B000–&BFFF**, register =
-`A3..A0`. Firmware touches `&B00A–&B00F` (§4); the rest of the 16‑register file
-(`&B000–&B009`, incl. Port C) is driven internally by the LH5367 firmware and mirrored in
+`A3..A0`. Firmware touches `&B008` and `&B00A–&B00F` (§4); Port C (`&B008`) is driven internally by the LH5367 firmware and mirrored in
 system RAM `&79E0–&79F9`.
 
 ### 3.3 ROM effective decode
@@ -119,10 +118,11 @@ i.e. gate B's output AND‑ed with A13 (= the same line as LH5810 CS0).
 
 ## 4. LH5810 memory‑mapped registers  **[confirmed]**
 
-From `Sharp-BASIC-Ref/CE-150-Reference.md` "I/O Ports (0xB00A‑0xB00F)" and `CE-150.lib`:
+Names as in the ROM listing (`CE150.inc`):
 
 | Addr | Symbol | R/W | Meaning |
 |---|---|---|---|
+| `&B008` | `CE150_PRT_C` | W | Port C data (stepper phases) [ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A2B7] |
 | `&B00A` | `CE150_MSK_REG` | R/W | LH5810 mask register |
 | `&B00B` | `CE150_IF_REG` | R/W | LH5810 interrupt‑flag register |
 | `&B00C` | `CE150_PRT_A_DIR` | R/W | Port A direction (1 = output) |
@@ -130,10 +130,8 @@ From `Sharp-BASIC-Ref/CE-150-Reference.md` "I/O Ports (0xB00A‑0xB00F)" and `CE
 | `&B00E` | `CE150_PRT_A` | R/W | Port A data |
 | `&B00F` | `CE150_PRT_B` | R/W | Port B data |
 
-Port C (stepper phases) is not in this table; the firmware keeps its shadow at
-`&79EE` (`MTR_PHASE`, "stored in Port C") and writes it through the LH5810's Port C data
-register, which sits lower in the same `&B00x` file (offset not documented in the symbol
-files — **[uncertain]**, but by RS0‑3 wiring it is one of `&B000–&B009`).
+The firmware keeps a shadow of port C at `&79EE` (`MTR_PHASE`): b0–b3 are the X motor coils, b4–b7 the Y motor coils
+[ROM:PC-1500-ROM/disasm/ce150/CE-150.asm@A514].
 
 ---
 

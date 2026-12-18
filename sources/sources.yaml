@@ -114,7 +114,7 @@ sources:
     title: "PC-1600 ROM dumps and annotated disassemblies, repository PC-1600-ROM (dumped from real hardware, September 2026)"
     rank: 1
   - id: ROM-PC1500
-    title: "PC-1500 ROM disassemblies A01/A03/A04, repository PC-1500-ROM, and Jeff Birt's Sharp_PC-1500_ROM_Disassembly"
+    title: "PC-1500 ROM disassemblies A01/A03/A04, CE-150 and CE-158, repository PC-1500-ROM (started from Jeff Birt's disassemblies)"
     rank: 1
   - id: EMU-POCKEMUL
     title: "PockEmul, a multi-pocket-computer emulator (includes a PC-1600 implementation)"

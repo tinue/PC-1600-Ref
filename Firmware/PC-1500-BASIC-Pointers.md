@@ -5,7 +5,7 @@ Scope: PC-1500, PC-1500A
 Sources: cited inline in the text
 Status: draft
 
-This document lists the critical memory pointers and system variables discovered during the analysis of the `PC-1500_ROM-A0x.lh5801.asm` firmware. 
+This document lists the critical memory pointers and system variables discovered during the analysis of the PC-1500 system ROM ([PC-1500-ROM](https://github.com/tinue/PC-1500-ROM), `disasm/a0x/`).
 
 ### Byte Order Convention
 On the PC-1500 (LH5801 CPU), 16-bit pointers are typically stored in **Big-Endian** order within the system RAM ($78xx - $7Axx).

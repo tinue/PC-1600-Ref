@@ -47,7 +47,7 @@ The scans are catalogued with their local paths in `sources/sources.yaml` (check
 
 - Statuses of the PC-1500 documents were assigned from what each document says about its own sources; review them when the
   PC-1500 sources are catalogued.
-- `Firmware/PC-1500-Peripheral-Commands.md` overlaps Sharp-BASIC-Ref's `Token-Mapping-Analysis.md`: keep only what it
+- `Firmware/PC-1500-Peripheral-Commands.md` overlaps Sharp-BASIC-Ref's `Keyword-Tokens.md`: keep only what it
   has beyond that, or drop it.
 - `Programming/prompts/PC-1500-BASIC-Prompt.md` has two sections numbered 20 and no section 1; renumber when the prompt is next
   edited (the numbers are referenced inside the prompt).

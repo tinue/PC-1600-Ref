@@ -1,6 +1,6 @@
 # PC-1500 Peripheral Commands
 
-Summary: CE-150/CE-158 peripheral token table (overlaps Sharp-BASIC-Ref Token-Mapping-Analysis).
+Summary: CE-150/CE-158 peripheral token table (overlaps Sharp-BASIC-Ref Keyword-Tokens).
 Scope: PC-1500, PC-1500A
 Sources: cited inline in the text
 Status: draft

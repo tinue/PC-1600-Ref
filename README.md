@@ -38,7 +38,7 @@ Each folder has a `README.md` with the questions it answers and a table of its d
 | Write BASIC | [`PC-1500-BASIC-Prompt.md`](Programming/prompts/PC-1500-BASIC-Prompt.md) | [`PC-1600-BASIC-Porting.md`](Programming/PC-1600-BASIC-Porting.md) |
 | Write machine code | [`LH5801-Assembly-Prompt.md`](Programming/prompts/LH5801-Assembly-Prompt.md) | [`PC-1600-Z80-Assembly-Guide.md`](Programming/PC-1600-Z80-Assembly-Guide.md) (first pass) |
 | BASIC language reference | [Sharp-BASIC-Ref](https://github.com/tinue/Sharp-BASIC-Ref) | [Sharp-BASIC-Ref](https://github.com/tinue/Sharp-BASIC-Ref) |
-| Annotated ROM disassembly | [PC-1500-ROM](https://github.com/tinue/PC-1500-ROM), [Sharp_PC-1500_ROM_Disassembly](https://github.com/Jeff-Birt/Sharp_PC-1500_ROM_Disassembly) | [PC-1600-ROM](https://github.com/tinue/PC-1600-ROM) |
+| Annotated ROM disassembly | [PC-1500-ROM](https://github.com/tinue/PC-1500-ROM) | [PC-1600-ROM](https://github.com/tinue/PC-1600-ROM) |
 | Emulator | Calc-U-1600 in [Calc-U](https://github.com/tinue/Calc-U) | Calc-U-1600 in [Calc-U](https://github.com/tinue/Calc-U) |
 
 ---
@@ -96,7 +96,6 @@ The skill also uses these public repositories if they are cloned **next to** thi
 git clone https://github.com/tinue/Sharp-BASIC-Ref.git
 git clone https://github.com/tinue/PC-1600-ROM.git
 git clone https://github.com/tinue/PC-1500-ROM.git
-git clone https://github.com/Jeff-Birt/Sharp_PC-1500_ROM_Disassembly.git
 git clone https://github.com/tinue/Calc-U.git
 ```
 
@@ -114,7 +113,6 @@ You can use this repo as a model for your own skill: one repo of reference docum
 | `PC-1500-Command-Index.md`, `PC-1600-Command-Index.md` | A–Z index of the machine's BASIC commands. |
 | `PC-1500-Error-Codes.md`, `PC-1600-Error-Codes.md` | Error-code tables. |
 | `Keyword-Tokens.md` | Keyword token tables. |
-| `reference/Token-Mapping-Analysis.md` | BASIC token value map and device token allocation. |
 
 ## Related repositories
 
@@ -124,8 +122,7 @@ Some documents name sibling projects by repository name. None of their contents 
 |---|---|---|
 | `Calc-U` | Monorepo of the Calc-U emulators; the product `calc-u-1600` emulates the PC-1500, PC-1500A and PC-1600 and is the reference for running programs | [github.com/tinue/Calc-U](https://github.com/tinue/Calc-U) |
 | `PC-1600-ROM` | PC-1600 and CE-1600P ROM dumps and annotated, reassemblable disassemblies | [github.com/tinue/PC-1600-ROM](https://github.com/tinue/PC-1600-ROM) |
-| `PC-1500-ROM` | PC-1500 A01/A03/A04 and CE-150/CE-158 ROM dumps and disassemblies | [github.com/tinue/PC-1500-ROM](https://github.com/tinue/PC-1500-ROM) |
-| `Sharp_PC-1500_ROM_Disassembly` | External: Jeff Birt's PC-1500 ROM disassembly (TASM dialect) | [github.com/Jeff-Birt/Sharp_PC-1500_ROM_Disassembly](https://github.com/Jeff-Birt/Sharp_PC-1500_ROM_Disassembly) |
+| `PC-1500-ROM` | PC-1500 A01/A03/A04 and CE-150/CE-158 ROM dumps and annotated, reassemblable disassemblies (started from Jeff Birt's) | [github.com/tinue/PC-1500-ROM](https://github.com/tinue/PC-1500-ROM) |
 | `Sharp-BASIC-Ref` | BASIC references (above) | [github.com/tinue/Sharp-BASIC-Ref](https://github.com/tinue/Sharp-BASIC-Ref) |
 | `Sharp-Data-Exchange` | Serial transfer, BASIC tokenizer and floppy-image tool | [github.com/tinue/Sharp-Data-Exchange](https://github.com/tinue/Sharp-Data-Exchange) |
 | `SharpBasicPlugin` | IDE plugin for Sharp BASIC | [github.com/tinue/SharpBasicPlugin](https://github.com/tinue/SharpBasicPlugin) |

@@ -27,7 +27,7 @@ references* — for the standing policy that nothing is moved out of `Sharp-BASI
 | `PC-1600-Command-Dictionary.md` | Per-command entries for the ≈200 commands (manual ch. 14), A–Z: format, abbreviation, purpose, remarks, examples. |
 | `PC-1600-Error-Codes.md` | Error-code table: reworded PC-1500 codes 1–39 plus the PC-1600's three-digit subsystem codes (100–131 system/editing, 140–144 serial, 150–168 files). Codes 40–80 (PC-1500 peripherals) still apply in MODE 1. |
 | `Command-Index.md` | Combined A–Z index across PC-1500 BASIC, CE-150, CE-158 **and** PC-1600 BASIC. |
-| `PC-1500-BASIC-Reference.md`, `Error-Codes.md`, `CE-150-Reference.md`, `CE-158-Reference.md` | The PC-1500-side references the above build on. |
+| `PC-1500-BASIC-Reference.md` (with the CE-150 and CE-158), `PC-1500-Error-Codes.md` | The PC-1500-side references the above build on. |
 
 ## Porting gotchas worth knowing before reading a PC-1500 program as PC-1600 code
 

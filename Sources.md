@@ -8,7 +8,7 @@ Source rank and the handling of conflicts are in [`CONVENTIONS.md`](CONVENTIONS.
 
 | ID | What | Rank |
 |---|---|---|
-| `ROM-PC1600`, `ROM-PC1500` | ROM dumps from real hardware and their annotated disassemblies (repositories `PC-1600-ROM`, `PC-1500-ROM`, plus Jeff Birt's PC-1500 disassembly). Since September 2026 new PC-1600 facts are checked against the ROM code. | 1 |
+| `ROM-PC1600`, `ROM-PC1500` | ROM dumps from real hardware and their annotated disassemblies (repositories `PC-1600-ROM`, `PC-1500-ROM`). Since September 2026 new PC-1600 facts are checked against the ROM code. | 1 |
 | `TRM-1600`, `SYSHB-1600` | The PC-1600 Technical Reference Manual (English) and its German edition, the *System-Handbuch* (Holtkötter 1987, same section numbers). Memory map, IOCS, BASIC interpreter, work area, hardware chapter, Z-80 mnemonic tables. The German scan is cleaner; most transcription was read from it. | 2 |
 | `OPMAN-1600` | English user manual (PDF page = printed + 10). | 2 |
 | `SM-1600`, `SM-CE1601M` | Service manuals: architecture, schematics, the LR38041 gate array, slot pinouts, CE-1600P and CE-1600F hardware. | 2 |
