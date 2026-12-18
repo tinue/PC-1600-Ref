@@ -10,7 +10,8 @@ disassembly and tested; sections 3 to 6 are the defects that Sharp's own Softwar
 cause in the ROM but not tested. The tests are
 the presets in [`../sources/evidence/rom-defects/`](../sources/evidence/rom-defects/), which run
 `rom-defects.bas` on a PC-1600 with a CE-1601M RAM disk in slot 2. For the OLD revision, set `model: PC-1600:old`.
-Calc-U runs the original ROM, so a result there is the ROM's behaviour. None of it has been checked on a real machine.
+Calc-U runs the original ROM, so a result there is the ROM's behaviour. Only the `2*3` row of section 1
+has been checked on a real machine (a PC-1600 with a CE-1600F, 2026-12-18: 6).
 
 ## 1. INPUT# evaluates a numeric field as an expression
 
