@@ -152,6 +152,12 @@ list.)
 - A PC-1600 character cell is **6 × 8 dots**. In the CG table each of the 6 columns is one
   byte (an 8-dot vertical slice), stored **left column first**; within a byte **LSB = top
   dot, MSB = bottom dot**. Example — "G" = `3E 41 41 49 39 00`.
+- **Which character has which code:** the table 20H–FFH is in Appendix C of
+  `PC-1600-BASIC-Reference.md` (`Sharp-BASIC-Ref`). It follows the IBM PC's set and was compared with
+  the ROM patterns [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@ADA4], codes 80H–FFH at AFE4H.
+- **PC-1500 set (MODE 1):** `FONTADR` replaces only 27H (box, the insert symbol), 5BH (√), 5DH (π) and
+  60H (blank) [ROM:PC-1600-ROM/disasm/new/PC1600-P2-B6.asm@87A1]. The manual's table also has 5CH as ¥
+  [S:OPMAN-1600 p.345]; the display shows `\`.
 - Three CG tables:
   1. **codes 20H–7FH** — in ROM, fixed.
   2. **codes 80H–FFH** — in ROM; the user can point at an alternate RAM table via

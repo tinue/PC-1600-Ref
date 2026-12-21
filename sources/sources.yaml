@@ -41,7 +41,7 @@ sources:
     title: "PC-1600 Operation Manual (English user manual)"
     rank: 2
     local: "~/SynologyDrive/Dokumente/PDF/Vintage/Sharp/PC-1600/PC-1600_Operation_Manual.pdf"
-    note: "PDF page = printed page + 10."
+    note: "PDF page = printed page + 10. Since December 2026 a newly typeset edition (Rick Swartz, 379 pages), not a scan: easy to read, but its text silently corrects Sharp (e.g. ERROR 150, whose new text matches the finding published in Sharp-BASIC-Ref; 11834 bytes) and has slips of its own. Where the wording matters, check BEDIEN-1600 or the ROM. The figures are Sharp's originals."
   - id: SM-CE1601M
     title: "CE-1601M Service Manual"
     rank: 2
