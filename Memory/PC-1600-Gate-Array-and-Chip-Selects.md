@@ -34,6 +34,11 @@ The PC-1600 is a dual-CPU pocket computer with a sophisticated bank-switched mem
 - **ROM part codes.** Early: 27C256**FA51, FPA5, FPA6, FPA7**, four codes for three sockets. Later: 53257F**5212,
   5213, 5214**. Neither parts list says which code sits in which socket; 5212/5213/5214 = ROM 1/2/3 is the obvious
   reading (unverified).
+- **A 1989 unit has other mask ROMs** (read from photos of an opened PC-1600 with the NEW BASIC ROMs, maintainer, 2026;
+  placed by the board layout [S:SM-1600-V2 p.45]): IC6 (ROM 1) `LH5357T1`, date code 8903, print faint, last two
+  characters less certain; IC7 (ROM 2) `SC53257F 5222`, 8839; IC8 (ROM 3) `SC53257F 5223`, 8844. Its RAMs are
+  TC5565AFL-15L, the kanji ROM place IC2 is empty, and the board is marked `F1032ECZC`. What this says about the
+  BASIC versions: [`PC-1600-ROM-Versions.md`](../Machines/PC-1600-ROM-Versions.md) §5.
 - The connector PWB is `DUNTK1071ECZA`/`ECZZ` in both parts lists; the circuit diagram of the 1st edition says
   `DUNTK1030ECZZ`. The unit code does not tell the two versions apart. The later board is marked `F1032ECZA`.
 

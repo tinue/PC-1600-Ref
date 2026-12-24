@@ -177,12 +177,18 @@ with no version qualifier.
   code is undisassembled. Their absence from the OLD ROM is confirmed (§4).
 - **Whether the serial-end-number-8 `TAB` bug tracks the OLD/NEW ROM split** or is an
   independent batch issue (§4).
-- **Which chip part numbers belong to which revision.** The two editions of the Service Manual, one month apart, list
-  different ROMs: EPROMs 27C256FA51/FPA5/FPA6/FPA7 on a separate memory PWB (June 1986) and mask ROMs
-  53257F5212/5213/5214 on the connector PWB (July 1986) [S:SM-1600 p.63] [S:SM-1600-V2 p.51]. EPROM = OLD and mask ROM =
-  NEW is plausible, but neither edition mentions a firmware revision, and the four EPROM codes for three sockets show
-  that at least one EPROM was itself revised or had a variant. Test: open a unit, read the chip markings, and run the
-  three `PEEK #` probes of §1 on it.
+- **Which chip part numbers belong to which revision: settled for one NEW set only.**
+
+  | ROM chips | Where seen | BASIC version |
+  |---|---|---|
+  | EPROMs 27C256 FA51, FPA5, FPA6, FPA7 | parts list, June 1986 [S:SM-1600 p.63] | not stated |
+  | Mask ROMs 53257F 5212, 5213, 5214 | parts list, July 1986 [S:SM-1600-V2 p.51] | not stated |
+  | ROM 1 `LH5357T1`, ROM 2 `SC53257F 5222`, ROM 3 `SC53257F 5223` | an opened unit with 1988/89 date codes (maintainer, 2026) | **NEW** |
+
+  So the 5212–5214 of the Service Manual are not the chips of this NEW unit, and "mask ROM" alone does not mean NEW.
+  ROM 2 and ROM 3 have consecutive numbers, but ROM 1 is of another type with a later date code. That would fit a ROM 1
+  revised once more after the others, as the two NEW values `4` and `5` suggest; it is a guess, not a finding. Test: read
+  the chip markings and run the three `PEEK #` probes of §1 on a 1986 unit with mask ROMs, and on a unit that shows `4`.
 
 ## 6. Related
 
