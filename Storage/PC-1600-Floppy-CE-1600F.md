@@ -138,7 +138,7 @@ programmer, CE-1600L / CE-1601T, CE-1601L–CE-1605L, CE-160CA.
 
 ### 3.1 CE-1600F — floppy drive unit (Service Manual, pp. 98–104)
 
-**Source:** `PC-1600_Service_Manual.pdf` pp. 98–104 (CE-1600F chapter, sections 1–8).
+**Source:** SM-1600 (PC-1600 Service Manual) pp. 98–104 (CE-1600F chapter, sections 1–8).
 This is the electrical/mechanical counterpart to the logical IOCS layer in §2 above — it
 describes the drive as seen from the CE-1600P side of the 50-pin cable, not the BASIC/
 IOCS interface.

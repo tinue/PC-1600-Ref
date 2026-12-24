@@ -11,7 +11,7 @@ Source rank and the handling of conflicts are in [`CONVENTIONS.md`](CONVENTIONS.
 | `ROM-PC1600`, `ROM-PC1500` | ROM dumps from real hardware and their annotated disassemblies (repositories `PC-1600-ROM`, `PC-1500-ROM`). Since September 2026 new PC-1600 facts are checked against the ROM code. | 1 |
 | `TRM-1600`, `SYSHB-1600` | The PC-1600 Technical Reference Manual (English) and its German edition, the *System-Handbuch* (Holtkötter 1987, same section numbers). Memory map, IOCS, BASIC interpreter, work area, hardware chapter, Z-80 mnemonic tables. The German scan is cleaner; most transcription was read from it. | 2 |
 | `OPMAN-1600` | English user manual (PDF page = printed + 10). The copy used now is a newly typeset edition with silent corrections: it is not independent evidence against Sharp's wording or for our own findings. | 2 |
-| `SM-1600`, `SM-CE1601M` | Service manuals: architecture, schematics, the LR38041 gate array, slot pinouts, CE-1600P and CE-1600F hardware. | 2 |
+| `SM-1600`, `SM-1600-V2`, `SM-CE1601M` | Service manuals: architecture, schematics, the LR38041 gate array, slot pinouts, CE-1600P and CE-1600F hardware. The 2nd edition of the PC-1600 manual (July 1986) differs from the 1st (June 1986) only in the connector/memory boards, the CE-1600P circuit and the parts lists; "Service Manual" without an edition is the 1st. | 2 |
 | `BEDIEN-1600` | German user manual: memory map (App. D), machine-language commands, PC-1500 compatibility (App. E/H). | 2 |
 | `TOSHIBA-TC8576`, `HITACHI-HD61102`, `HITACHI-HD61203` | Chip data sheets: the UART/Centronics CPC and the LCD controllers. | 2 |
 | `SOFT-INFO` | Sharp SOFTWARE-INFO bulletins 1987-88: dealer errata and tips. Primary Sharp material, but advisory rather than reference-grade. | 2 |

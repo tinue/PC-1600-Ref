@@ -2,7 +2,7 @@
 
 Summary: Chip complement, LR38041 gate array, chip-select signals, slot connectors, signal summary, memory PWB wiring.
 Scope: PC-1600
-Sources: SM-1600 (PC-1600 Service Manual) -- hardware architecture, schematics, gate array, slot pinouts; OHEIMB-1600 (David von Oheimb, *Das Systemhandbuch für den PC-1600*) -- firmware, OS calls, module headers, software
+Sources: SM-1600 (PC-1600 Service Manual) -- hardware architecture, schematics, gate array, slot pinouts; SM-1600-V2 (2nd edition) -- the later connector PWB with RAM and ROM; OHEIMB-1600 (David von Oheimb, *Das Systemhandbuch für den PC-1600*) -- firmware, OS calls, module headers, software
 Status: cited
 
 > Other parts: §8 → [PC-1600-LH5803-Memory-View.md](../CPU/PC-1600-LH5803-Memory-View.md); §2 → [PC-1600-Bank-Switching.md](PC-1600-Bank-Switching.md); §9 → [PC-1600-IO-Ports.md](../IO-Ports/PC-1600-IO-Ports.md); §7, §7a, §7b, §10 → [PC-1600-Memory-Modules.md](../Expansion/PC-1600-Memory-Modules.md); §6 → [PC-1600-Transparent-Banking.md](../Firmware/PC-1600-Transparent-Banking.md).
@@ -20,15 +20,22 @@ The PC-1600 is a dual-CPU pocket computer with a sophisticated bank-switched mem
 | IC3 | LU57813P | Sub CPU (4-bit, CMOS, 307.2KHz) -- power mgmt, RTC |
 | IC4 | LR38041 | Gate Array -- glue logic: slot-select buffering, Port 3DH latch, sub-CPU data buffer, serial routing (Part 3). Memory decoding is inside the SC7852 (Part 4) |
 
-### Memory PWB Chips
+### RAM and ROM chips: two board versions
 
-| Ref | Part | Function |
-|-----|------|----------|
-| IC1 | 64K SRAM | Internal RAM 1 (8KB) |
-| IC2 | 64K SRAM | Internal RAM 2 (8KB) |
-| IC3 | 27C256FA51 | System ROM 1 (32KB) |
-| IC4 | 27C256FPA5 | System ROM 2 (32KB) |
-| IC5 | 27C256FPA6 | System ROM 3 (32KB) |
+| Function | Chip select | Early unit: memory PWB `DUNTK1072ECZZ`, plugged onto the connector PWB [S:SM-1600 p.58-59, p.63] | Later unit: on the connector PWB itself [S:SM-1600-V2 p.48, p.51] |
+|---|---|---|---|
+| Internal RAM 1 (8KB) | RAM3, A13A | IC1, TC5565F15L | IC4, TC5565F15L |
+| Internal RAM 2 (8KB) | RAM3, A13 | IC2, TC5565F15L | IC5, TC5565F15L |
+| System ROM 1 (32KB) | CS001 | IC3, EPROM 27C256 | IC6, mask ROM 53257F |
+| System ROM 2 (32KB) | CS123 | IC4, EPROM 27C256 | IC7, mask ROM 53257F |
+| System ROM 3 (32KB) | CS24 | IC5, EPROM 27C256 | IC8, mask ROM 53257F |
+| Kanji ROM (128KB), PC-1600K only | CS24, A15 high | IC2 of the connector PWB, SC6976T-220 | IC2, SC6976T-220 |
+
+- **ROM part codes.** Early: 27C256**FA51, FPA5, FPA6, FPA7**, four codes for three sockets. Later: 53257F**5212,
+  5213, 5214**. Neither parts list says which code sits in which socket; 5212/5213/5214 = ROM 1/2/3 is the obvious
+  reading (unverified).
+- The connector PWB is `DUNTK1071ECZA`/`ECZZ` in both parts lists; the circuit diagram of the 1st edition says
+  `DUNTK1030ECZZ`. The unit code does not tell the two versions apart. The later board is marked `F1032ECZA`.
 
 - **Total internal ROM:** 96KB (80KB for Z-80 BASIC interpreter + 16KB for LH-5803)
 - **Total internal RAM:** 16KB (two 8KB SRAMs), expandable to 80KB with modules
@@ -239,7 +246,10 @@ Full CN-7 (Slot 1) and CN-8 (Slot 2) 40-pin tables, plus a by-function signal su
 
 ---
 
-## Part 12: Internal RAM/ROM Wiring (Memory PWB)
+## Part 12: Internal RAM/ROM Wiring
+
+The wiring is the same on both board versions (Part 1). IC numbers below are those of the memory PWB; CN-12 exists only
+with it.
 
 ### Connector CN-12 (Memory PWB to main board, 36 pins)
 
@@ -262,15 +272,38 @@ Full CN-7 (Slot 1) and CN-8 (Slot 2) 40-pin tables, plus a by-function signal su
 
 **RAM1 (IC1):** A0-A12 to address bus, D0-D7 to data bus
 - CS1 = A13A (inverted A13 from gate array)
-- CS2 = LHA90, OE = RD, WR = WR
+- CS2 = RAM3, OE = RD, WR = WR
+- A9 = LHA90 (the SC7852's substitute for A9)
 
-**RAM2 (IC2):** Identical except CS1 = A13 (direct, not inverted)
+**RAM2 (IC2):** Identical except CS1 = A13 (direct, not inverted) and A9 = A9
 - RAM1 covers one 8KB half, RAM2 covers the other
 
 Both have RAM3 on chip enable -> only active when C000-FFFF Bank 0 is selected.
 
 ### ROM Wiring
 
-- **ROM1 (IC3):** CE = CS001 (Bank 0, 0000-7FFF), A15 = OE
-- **ROM2 (IC4):** CE = CS001, same structure
-- **ROM3 (IC5):** CE via resistor network, A15 = OE, A16A for extra banking
+Read from both circuit diagrams, which agree [S:SM-1600 p.58-59] [S:SM-1600-V2 p.48]:
+
+| ROM | CE | OE | A14 | Holds |
+|---|---|---|---|---|
+| ROM1 (IC3) | CS001 | INH | A14 | Bank 0, 0000-7FFF |
+| ROM2 (IC4) | CS123 | INH | A14 | Bank 6 of 8000-BFFF, and the LH-5803 ROM |
+| ROM3 (IC5) | CS24, pulled up to VCC | A15 | A16A | Banks 3 / 3b of 4000-7FFF |
+
+- INH is pulled down, so ROM1 and ROM2 are enabled unless a module or peripheral drives it high. ROM3 is not affected.
+- An earlier version of this table had ROM2 on CS001. That was a misreading of the diagram.
+
+### Kanji ROM (PC-1600K only)
+
+SC6976T-220, 128 KB, drawn in both editions with the note "ONLY PC-1600K" [S:SM-1600 p.55] [S:SM-1600-V2 p.48]:
+
+| ROM pin | Net |
+|---|---|
+| CE | CS24, shared with ROM3 |
+| CS1, CS2 | A15 |
+| A0-A13 | A0-A13 |
+| A14, A15, A16 | A14A, A15A, A16A = Port 3DH b0, b1, b2 |
+
+A15 separates the two chips on CS24: low (4000-7FFF, Bank 3) enables ROM3, high (8000-BFFF, Bank 4) the kanji ROM.
+Port 3DH b2-b0 is therefore the number of the 16 KB kanji sub-bank, 0-7. The value the firmware normally keeps there,
+04H, is sub-bank 4.

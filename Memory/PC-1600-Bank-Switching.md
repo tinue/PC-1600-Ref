@@ -113,7 +113,7 @@ Additional banks in 8000-BFFF:
 
 | Bank | Contents |
 |------|----------|
-| 4 | **Kanji character ROM, 16KB × 8 sub-banks (128KB), Japan-only.** From the CE-1601M Service Manual §5 memory map ("PC-1600 kanji memory ROM 16KB×8 bank", marked *1 = Japan only). Port 31H page-2 field = 4. Independent of Bank 4 in the 4000–7FFF field (CE-1600P ROM) — different window, different bit-field, no conflict. The 8-way sub-bank mechanism is not legible in that scan (plausibly Port 28H reused, or Port 3DH address latching). |
+| 4 | **Kanji character ROM, 16KB × 8 sub-banks (128KB), Japan-only.** From the CE-1601M Service Manual §5 memory map ("PC-1600 kanji memory ROM 16KB×8 bank", marked *1 = Japan only). Port 31H page-2 field = 4. Independent of Bank 4 in the 4000–7FFF field (CE-1600P ROM) — different window, different bit-field, no conflict. The sub-bank is Port 3DH b2–b0, latched onto the ROM's A16–A14; the chip is the SC6976T-220, fitted only in the PC-1600K (`PC-1600-Gate-Array-and-Chip-Selects.md` Part 12). |
 | 6 | Display routines, timer/serial control, char/token tables (CS123) |
 | 7 | Unused, but addressable (confirmed by TRM §2.1's own prose; see `PC-1600-Memory-Map.md` §2) |
 
@@ -135,14 +135,14 @@ Port 31H is not the only bank register. Ports 3DH and 28H are **second-level ban
 | Register | Selects | Scope |
 |---|---|---|
 | 31H | bank 0–7 per 16 KB page | whole address space |
-| 3DH | ROM half (b2: Bank 3 / 3b; b1: kanji ROM in Bank 4 of page 2) | only when the matching bank is selected in 31H |
+| 3DH | Bank 3 / 3b (b2); in the PC-1600K also the kanji sub-bank 0-7 in Bank 4 of page 2 (b2-b0) | only when the matching bank is selected in 31H |
 | 28H | vertical bank 0–7 inside the Slot 2 module | only 8000–BFFFH, Banks 2/3 |
 
 **Port 3DH (IOW C/D):**
 - Bit b2 normally set. Clearing b2 selects hidden BASIC ROM on Bank 3 -> Bank 3b at 4000-7FFF
 - Cannot be read via IN instruction; readable from system address F07DH
 - **Always write F07DH as well.** The interrupt entry (`INTHND`, 082CH) restores Port 3DH from F07DH on exit, so a port write without the mirror is undone by the next interrupt
-- Bits D0-D2 written here are latched by the gate array into outputs A14A-A16A, extra address lines outside the Z-80 bus. A16A is the top address bit of the 32 KB CS24 ROM, so it picks Bank 3 or Bank 3b (two 16 KB halves) at 4000-7FFF. None of A14A-A16A reaches a connector, so a peripheral ROM cannot be sub-banked this way (`PC-1600-Expansion-Bus.md` §1)
+- Bits D0-D2 written here are latched by the gate array into outputs A14A-A16A, extra address lines outside the Z-80 bus. A16A is the top address bit of the 32 KB CS24 ROM, so it picks Bank 3 or Bank 3b (two 16 KB halves) at 4000-7FFF. In the PC-1600K all three also address the kanji ROM. None of A14A-A16A reaches a connector, so a peripheral ROM cannot be sub-banked this way (`PC-1600-Expansion-Bus.md` §1)
 
 **Port 28H (Slot 2 sub-banking) -- "vertical bank" select:**
 - Write-only, `OUT (28H),A` in Z-80 assembler. Confirmed by two independent sources now: the CE-1601M Service Manual's memory-map figure (*"The vertical bank of S2 is selected when data of 0 to 7 are written in 28H of the I/O space"* -- an OCR-garbled scan renders this "0 to 9", but is settled by the second source), and the *superRAM* modern-module manual (§8, "Memory Map"), which states outright: *"in 256KB Mode it takes values between 0 and 7 (8 vertical banks 32KB each result in 256KB). So in 512KB Mode it takes values between 0 and 15."* Confirmed: **0-7**, 8 vertical banks.

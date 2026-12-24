@@ -33,6 +33,10 @@ The PC-1600 has three expansion connectors in total: a 60-pin system bus connect
 | 14 | PT | 29 | CMTOUT | 44 | FG | 59 | IOE |
 | 15 | PU | 30 | IRQ | 45 | VBAT | 60 | RD̄ |
 
+**Contact 40:** NC in the TRM and in the 1st edition of the Service Manual; the later connector PWB routes it to `CLK`
+(CN2-39), the SC7852's 3.58 MHz clock output [S:SM-1600-V2 p.48]. The same manual marks that trace **CUT** on the FPC PWB
+(p.44), as does the 1st edition, so no clock is to be expected there (not measured).
+
 This is a different, larger connector than the two memory slots — it exposes Z-80 control signals (M1̄, INT1̄, IORQ, WAIT, IRQ) that the memory slots don't, plus cassette I/O (CMTIN/CMTOUT), battery-backup (VBAT), and the sub-CPU timing signals (BFO, φOS) that never appear on a memory-only connector. PT, PU and PVOUT (pins 14, 15, 16) carry the bank number of the page being accessed, MSB first (`../Memory/PC-1600-Bank-Switching.md` Part 2): on a 4000–7FFF access, Port 31H b3/b2/b1. A 60-pin peripheral ROM decodes its bank from them, as the CE-1600P does for Banks 4/5. Measured: 14/15/16 are the same nets as memory-slot pins 19/3/5 (PT/PU/PVOUT). While the LH5803 runs, 15 carries its PU (a shared line) and 16 its PV (via PVIN → PVOUT), the same as the PC-1500's 15 = PU, 16 = PV (§2.2b).
 
 ### 4.1 Memory Slot 1 (S1) Connector — CN7
@@ -62,10 +66,11 @@ Identical layout to §4.1 except:
 - Pin 4 = **RAM1** (instead of RAM2)
 - Pin 16 = **K0**, Pin 17 = **K1**, Pin 18 = **K2** (instead of S1/S2/S3)
 
-**Pin 21 (NC) has a factory option on both slots.** On Slot 2 it runs to an open jumper
-**J1**. The far side of J1 is the net that also feeds R1, the pull-up on KC2 (CN2-58),
-which reads as VCC. On Slot 1 the pin-21 trace is marked **CUT**. Neither is fitted on a
-production board as drawn, so pin 21 is unconnected, which agrees with the tables.
+**Pin 21 (NC) has a factory option.** On Slot 2 it runs to an open jumper **J1**, whose far side is **GND** (the net of
+slot pin 40, 60-pin contacts 52–54 and R1). In the 1st edition of the Service Manual the pin-21 trace between the slots
+is marked **CUT**; the later board connects pin 21 of both slots [S:SM-1600 p.55] [S:SM-1600-V2 p.48]. J1 is drawn open
+in both, so pin 21 is unconnected, which agrees with the tables. (R1 and R2 divide VP, contact 47, down for the sub-CPU
+input KC2; an earlier version of this note took R1 for a pull-up to VCC.)
 
 ### 4.2a Resolved: TRM §10.3 swaps the two slot tables
 

@@ -28,10 +28,15 @@ sources:
     local: "~/SynologyDrive/Dokumente/PDF/Vintage/Sharp/PC-1600/Systemhandbuch_fischel.pdf"
     note: "Fischel GmbH. Printed page = PDF page - 1; the documents cite printed pages. A separate, third-party book despite the shared title. Anhang A (I/O port list, printed pp.93-97) is the source for the ON-key live level, the 17H cassette sync tone and the 18H b7/b6 meaning."
   - id: SM-1600
-    title: "PC-1600 Service Manual"
+    title: "PC-1600 Service Manual, 1st edition (code 00ZPC1600SME1, June 1986)"
     rank: 2
-    local: "~/SynologyDrive/Dokumente/PDF/Vintage/Sharp/PC-1600/PC-1600_Service_Manual.pdf"
-    note: "118 PDF pages, printed page = PDF page - 3. The key circuit diagram (HD61203/HD61102/TC8576F wiring, LCD glass pinout with the status legend) is printed pp.43-44 = PDF pp.46-47: render it (pdftoppm -r 400-800), the OCR of schematics is useless. Also covers CE-1600P/F/M/L, CE-1601L-1609L. Hardware architecture, schematics, the LR38041 gate array, slot pinouts, CE-1600P chapter pp.63-72, CE-1600F chapter pp.98-104."
+    local: "~/SynologyDrive/Dokumente/PDF/Vintage/Sharp/PC-1600/PC-1600_Service_Manual_v1.pdf"
+    note: "118 PDF pages, printed page = PDF page - 3. The key circuit diagram (HD61203/HD61102/TC8576F wiring, LCD glass pinout with the status legend) is printed pp.43-44 = PDF pp.46-47: render it (pdftoppm -r 400-800), the OCR of schematics is useless. Also covers CE-1600P/F/M/L, CE-1601L-1609L. Hardware architecture, schematics, the LR38041 gate array, slot pinouts, CE-1600P chapter pp.63-72, CE-1600F chapter pp.98-104. Shows the early main unit: RAM and EPROMs on a separate memory PWB. All citations of the Service Manual without an edition mean this one."
+  - id: SM-1600-V2
+    title: "PC-1600 Service Manual, 2nd edition (code 00ZPC1600SME2, July 1986)"
+    rank: 2
+    local: "~/SynologyDrive/Dokumente/PDF/Vintage/Sharp/PC-1600/PC-1600_Service_Manual_v2.pdf"
+    note: "100 PDF pages; the printed page numbers are those of the 1st edition, drawings are on double pages. Compared page by page with SM-1600 (2026-12-24): text, pin tables and timing figures are the same. New: the connector PWB with RAM and mask ROMs on it (layout PDF pp.45-46, circuit p.48 = printed pp.55-56), no memory PWB, parts lists (pp.49-53, 79-82), the CE-1600P circuit with a mask ROM (p.75)."
   - id: BEDIEN-1600
     title: "PC-1600 Bedienungsanleitung (German user manual)"
     rank: 2

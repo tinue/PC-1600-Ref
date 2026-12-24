@@ -67,19 +67,16 @@ selects in `PC-1600-Gate-Array-and-Chip-Selects.md` Parts 4/12 and the bank map 
 |---|---|---|---|---|---|
 | **ROM 1** | `PEEK #(0,&7FFF)` | page 1 (4000–7FFF), bank 0 | **CS001** | main system ROM, 32 KB | last byte of the chip |
 | **ROM 2** | `PEEK #(6,&BFFF)` | page 2 (8000–BFFF), bank 6 | **CS123** | 32 KB; only this 16 KB half is Z-80-visible, the other half is the LH-5803's private ROM | last byte of the Z-80-visible half |
-| **ROM 3** | `PEEK #(3,&7FFF)` | page 1 (4000–7FFF), bank 3 | **CS24** | Memory-PWB ROM (IC5), 32 KB, sub-banked | last byte of the bank-3 aperture |
+| **ROM 3** | `PEEK #(3,&7FFF)` | page 1 (4000–7FFF), bank 3 | **CS24** | 32 KB, sub-banked | last byte of the bank-3 aperture |
 
 So the three probes together fingerprint **all 96 KB of internal ROM silicon** — Sharp's
 own parts inventory's *"32KB ROM × 3"* (CS001 + CS123 + CS24). That is why there are three
 columns: a unit could in principle have been reworked chip-by-chip, and the bulletin lets
 a dealer check each one.
 
-> **Naming collision — do not conflate.** Sharp's Service Manual *also* uses the names
-> ROM1/ROM2/ROM3, for the Memory-PWB parts **IC3/IC4/IC5**, where ROM1 and ROM2 both sit
-> behind **CS001** and ROM3 is **CS24** (`PC-1600-Gate-Array-and-Chip-Selects.md` Part 12,
-> "ROM Wiring"). That numbering is *not* the bulletin's. In the bulletin, "ROM 2" is the
-> CS123 chip, which is not on that PWB list at all. Always disambiguate by the chip select
-> or by the probe address, never by the number alone.
+The Service Manual's ROM1/ROM2/ROM3 are the same three chips in the same order: ROM1 = CS001, ROM2 = CS123, ROM3 = CS24
+(`PC-1600-Gate-Array-and-Chip-Selects.md` Part 12). An earlier version of this page warned of a "naming collision" here;
+it came from a misread circuit diagram.
 
 The bulletin's ROM 3 probe reads **bank 3 proper**, not the hidden bank 3b reachable via
 Port 3DH bit b2 (`PC-1600-Gate-Array-and-Chip-Selects.md` Part 1). Bank 3b's last byte is `00`
@@ -180,12 +177,17 @@ with no version qualifier.
   code is undisassembled. Their absence from the OLD ROM is confirmed (§4).
 - **Whether the serial-end-number-8 `TAB` bug tracks the OLD/NEW ROM split** or is an
   independent batch issue (§4).
-- **Where in the hardware the version is recorded besides these three bytes** — no
-  service-manual part number, label, or date code has been tied to the split.
+- **Which chip part numbers belong to which revision.** The two editions of the Service Manual, one month apart, list
+  different ROMs: EPROMs 27C256FA51/FPA5/FPA6/FPA7 on a separate memory PWB (June 1986) and mask ROMs
+  53257F5212/5213/5214 on the connector PWB (July 1986) [S:SM-1600 p.63] [S:SM-1600-V2 p.51]. EPROM = OLD and mask ROM =
+  NEW is plausible, but neither edition mentions a firmware revision, and the four EPROM codes for three sockets show
+  that at least one EPROM was itself revised or had a variant. Test: open a unit, read the chip markings, and run the
+  three `PEEK #` probes of §1 on it.
 
 ## 6. Related
 
 - [`PC-1600-ROM-Jump-Table.md`](../Firmware/PC-1600-ROM-Jump-Table.md) — the "some ROM versions" caveat this document explains.
-- [`PC-1600-Bank-Switching.md`](../Memory/PC-1600-Bank-Switching.md) — Part 2 (`PEEK #` banks / Port 31H), Part 4 (CS001/CS123/CS24), Part 12 (Memory-PWB ROM1/2/3 = IC3/IC4/IC5 — the *other* numbering).
+- [`PC-1600-Bank-Switching.md`](../Memory/PC-1600-Bank-Switching.md) — Part 2 (`PEEK #` banks / Port 31H), bank map.
+- [`PC-1600-Gate-Array-and-Chip-Selects.md`](../Memory/PC-1600-Gate-Array-and-Chip-Selects.md) — Part 1 (ROM chips of the two board versions), Part 4 (CS001/CS123/CS24), Part 12 (ROM wiring).
 - [`PC-1600-Memory-Map.md`](../Memory/PC-1600-Memory-Map.md) — §2, the bank map that locates each probe address.
 - [`PC-1600-ROM-Disassembly.md`](../Firmware/PC-1600-ROM-Disassembly.md) — the byte-level ROM project; its dumps are the NEW revision.

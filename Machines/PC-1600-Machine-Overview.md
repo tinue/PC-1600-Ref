@@ -39,7 +39,7 @@ single-chip main CPU, with three processors in total.
 | **HD61203** | LCD common driver | Row drive for the 156×32 panel + 16-symbol status line. | 217 kHz (CK0 from SC-7852) |
 | **HD61102 ×2** | LCD column drivers | IC2, IC3. | — |
 | **BX7269W** | RS-232C hybrid IC | Level-shifts EIA/JIS ±V line signals ↔ logic. | — |
-| — | ROM | 3 × 27C256 (256 Kbit / 32 KB) = 96 KB: 80 KB Z-80 BASIC + 16 KB LH-5803. | — |
+| — | ROM | 3 × 256 Kbit (32 KB) = 96 KB: 80 KB Z-80 BASIC + 16 KB LH-5803. EPROMs 27C256 in early units, mask ROMs 53257F in later ones. | — |
 | — | RAM | 2 × 8 KB static = 16 KB internal, battery-backed. | — |
 
 Memory sizing, bank layout and the ROM/RAM PWB wiring are in

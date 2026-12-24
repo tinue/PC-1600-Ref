@@ -66,9 +66,9 @@ bits are latched by the gate array onto address lines that go to fixed internal 
 
 | Port 3DH bit | Gate-array output | Goes to | Effect |
 |---|---|---|---|
-| b2 | A16A | internal CS24 ROM (IC5) only | Bank 3 / 3b at page 1 |
-| b1 | A15A | kanji ROM (Japan-only; wiring not traced) | kanji ROM at page 2, Bank 4 |
-| b0 | A14A | not traced | — |
+| b2 | A16A | A14 of the internal CS24 ROM (ROM3); A16 of the kanji ROM (PC-1600K) | Bank 3 / 3b at page 1; kanji sub-bank |
+| b1 | A15A | A15 of the kanji ROM | kanji sub-bank at page 2, Bank 4 |
+| b0 | A14A | A14 of the kanji ROM | kanji sub-bank at page 2, Bank 4 |
 
 None of A14A–A16A is on the 60-pin bus or the memory slots
 (`PC-1600-Connectors.md` §4), and CS24 only fires for page 1,
