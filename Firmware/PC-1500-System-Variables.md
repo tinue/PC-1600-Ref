@@ -40,7 +40,8 @@ Status: draft
 | `DISP_BUFF` | `0x7600` | Display buffer (7600–774F) |
 | `STRING_VARS` | `0x7650` | Fixed string variables (7650–77AF) |
 | `CPU_STACK` | `0x7800` | CPU stack area (7800–784F) |
-| `KATAFLAGS` | `0x785D` | Katakana display flags |
+| `KATAFLAGS` | `0x785D` | Second character set (kana): b6–b0 = 0: installed, b7 = the PV to read it with; `FF` after RESET = none |
+| `KATACHAR` | `0x785E` | Page of the second set's display font; the key table is at this page − 1 + `80`, the CE-150's strokes at this page + 2 (`../Expansion/PC-1500-CE-157-Kana-Module.md`) |
 | `BEEP_PTR` | `0x786B` | BEEP and RMT flags |
 | `WAIT_CFG` | `0x7871` | WAIT setting |
 | `CURSOR_ENA` | `0x7874` | Cursor enable flags |

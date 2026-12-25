@@ -11,6 +11,7 @@ Everything that plugs in: connector pinouts, the PC-1600 system bus, memory modu
 <!-- files:begin -->
 | File | Model | Status | KB | What it answers |
 |---|---|---|---|---|
+| [PC-1500-CE-157-Kana-Module.md](PC-1500-CE-157-Kana-Module.md) | 1500 | draft | 3 | What the CE-157 kana module holds, where its ROM answers, and how the system ROM and the CE-150 use its kana. |
 | [PC-1500-Connectors.md](PC-1500-Connectors.md) | 1500 | cited | 20 | PC-1500 40- and 60-pin connectors pin by pin, and the PC-1500A pin reassignment. |
 | [PC-1500A-Rewiring.md](PC-1500A-Rewiring.md) | 1500 | cited | 7 | Why and how the PC-1500A rewired the expansion connector; the CE-155 worked example; why only 4 KB. |
 | [PC-1600-Connectors.md](PC-1600-Connectors.md) | 1600 | cited | 12 | PC-1600 60-pin system bus and the two 40-pin memory-slot connectors; module hardware status. |

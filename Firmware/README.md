@@ -15,7 +15,7 @@ The ROM and what it does: IOCS routines, jump tables, system variables and point
 | [PC-1500-Peripheral-Commands.md](PC-1500-Peripheral-Commands.md) | 1500 | draft | 6 | CE-150/CE-158 peripheral token table (overlaps Sharp-BASIC-Ref Keyword-Tokens). |
 | [PC-1500-ROM-Overview.md](PC-1500-ROM-Overview.md) | 1500 | draft | 6 | Guide to the structure of the PC-1500 ROM disassembly. |
 | [PC-1500-ROM-Routines.md](PC-1500-ROM-Routines.md) | 1500 | draft | 26 | PC-1500 ROM subroutine reference: addresses, calling conventions, register use. |
-| [PC-1500-System-Variables.md](PC-1500-System-Variables.md) | 1500 | draft | 20 | PC-1500 system reference: memory layout, system variables, number formats (from the former LH5801 guide). |
+| [PC-1500-System-Variables.md](PC-1500-System-Variables.md) | 1500 | draft | 21 | PC-1500 system reference: memory layout, system variables, number formats (from the former LH5801 guide). |
 | [PC-1500-Tokenizer.md](PC-1500-Tokenizer.md) | 1500 | ROM-verified | 6 | How the ROM tokenizes BASIC input at $F957. |
 | [PC-1600-IOCS.md](PC-1600-IOCS.md) | 1600 | draft | 7 | IOCS calling conventions and the master routine index (section 3.1-3.13). |
 | [PC-1600-MODE0-MODE1.md](PC-1600-MODE0-MODE1.md) | 1600 | ROM-verified | 18 | Everything the MODE 1 flag switches, located in the ROM; XCALL/XPEEK/XPOKE; ERROR 110 analysis. |
