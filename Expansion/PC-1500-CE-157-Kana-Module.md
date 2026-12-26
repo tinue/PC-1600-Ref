@@ -5,8 +5,8 @@ Scope: PC-1500, PC-1500A and their Japanese versions (PC-1500, PC-1500D, PC-1501
 Sources: ROM:PC-1500-ROM/modules/CE-157.card.yaml, ROM:PC-1500-ROM/disasm/a04/PC-1500-A04.asm, ROM:PC-1500-ROM/disasm/ce150/CE-150.asm, https://en.wikipedia.org/wiki/Sharp_PC-1500, https://calculator-museum.nl/calculators/sharp-pc1501-body.html, http://www.duensser.com/pc_pc1500zusa_de.htm
 Status: draft
 
-A module for the 40-pin slot with 4 KB of RAM and a 4 KB ROM. The ROM image is a third-party dump of unknown origin, not
-verified against a real module; no schematic is known.
+A module for the 40-pin slot with 4 KB of RAM and a 4 KB ROM. The ROM image was dumped by PockEmul
+(https://pockemul.com) and is used with permission; it is not verified against a real module; no schematic is known.
 
 ## Addresses
 
